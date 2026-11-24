@@ -1,0 +1,136 @@
+algoritmo,posicao,vertice,sigla,cidade,latitude,longitude
+branch_and_bound,0,0,MG,Belo Horizonte,-19.9167,-43.9345
+branch_and_bound,1,26,ES,Vitoria,-20.3155,-40.3128
+branch_and_bound,2,21,RJ,Rio de Janeiro,-22.9068,-43.1729
+branch_and_bound,3,24,SP,Sao Paulo,-23.5505,-46.6333
+branch_and_bound,4,7,PR,Curitiba,-25.4284,-49.2733
+branch_and_bound,5,8,SC,Florianopolis,-27.5954,-48.548
+branch_and_bound,6,17,RS,Porto Alegre,-30.0346,-51.2177
+branch_and_bound,7,5,MS,Campo Grande,-20.4697,-54.6201
+branch_and_bound,8,6,MT,Cuiaba,-15.6014,-56.0979
+branch_and_bound,9,20,AC,Rio Branco,-9.9747,-67.81
+branch_and_bound,10,18,RO,Porto Velho,-8.7612,-63.9004
+branch_and_bound,11,14,AM,Manaus,-3.119,-60.0217
+branch_and_bound,12,3,RR,Boa Vista,2.8235,-60.6758
+branch_and_bound,13,12,AP,Macapa,0.0349,-51.0694
+branch_and_bound,14,2,PA,Belem,-1.4558,-48.4902
+branch_and_bound,15,23,MA,Sao Luis,-2.5307,-44.3068
+branch_and_bound,16,25,PI,Teresina,-5.0892,-42.8019
+branch_and_bound,17,9,CE,Fortaleza,-3.7172,-38.5433
+branch_and_bound,18,15,RN,Natal,-5.7945,-35.211
+branch_and_bound,19,11,PB,Joao Pessoa,-7.1195,-34.845
+branch_and_bound,20,19,PE,Recife,-8.0476,-34.877
+branch_and_bound,21,13,AL,Maceio,-9.6658,-35.7353
+branch_and_bound,22,1,SE,Aracaju,-10.9472,-37.0731
+branch_and_bound,23,22,BA,Salvador,-12.9714,-38.5014
+branch_and_bound,24,16,TO,Palmas,-10.184,-48.3336
+branch_and_bound,25,4,DF,Brasilia,-15.7939,-47.8828
+branch_and_bound,26,10,GO,Goiania,-16.6869,-49.2648
+vizinho_mais_proximo,0,0,MG,Belo Horizonte,-19.9167,-43.9345
+vizinho_mais_proximo,1,21,RJ,Rio de Janeiro,-22.9068,-43.1729
+vizinho_mais_proximo,2,24,SP,Sao Paulo,-23.5505,-46.6333
+vizinho_mais_proximo,3,7,PR,Curitiba,-25.4284,-49.2733
+vizinho_mais_proximo,4,8,SC,Florianopolis,-27.5954,-48.548
+vizinho_mais_proximo,5,17,RS,Porto Alegre,-30.0346,-51.2177
+vizinho_mais_proximo,6,5,MS,Campo Grande,-20.4697,-54.6201
+vizinho_mais_proximo,7,6,MT,Cuiaba,-15.6014,-56.0979
+vizinho_mais_proximo,8,10,GO,Goiania,-16.6869,-49.2648
+vizinho_mais_proximo,9,4,DF,Brasilia,-15.7939,-47.8828
+vizinho_mais_proximo,10,16,TO,Palmas,-10.184,-48.3336
+vizinho_mais_proximo,11,25,PI,Teresina,-5.0892,-42.8019
+vizinho_mais_proximo,12,23,MA,Sao Luis,-2.5307,-44.3068
+vizinho_mais_proximo,13,2,PA,Belem,-1.4558,-48.4902
+vizinho_mais_proximo,14,12,AP,Macapa,0.0349,-51.0694
+vizinho_mais_proximo,15,14,AM,Manaus,-3.119,-60.0217
+vizinho_mais_proximo,16,3,RR,Boa Vista,2.8235,-60.6758
+vizinho_mais_proximo,17,18,RO,Porto Velho,-8.7612,-63.9004
+vizinho_mais_proximo,18,20,AC,Rio Branco,-9.9747,-67.81
+vizinho_mais_proximo,19,26,ES,Vitoria,-20.3155,-40.3128
+vizinho_mais_proximo,20,22,BA,Salvador,-12.9714,-38.5014
+vizinho_mais_proximo,21,1,SE,Aracaju,-10.9472,-37.0731
+vizinho_mais_proximo,22,13,AL,Maceio,-9.6658,-35.7353
+vizinho_mais_proximo,23,19,PE,Recife,-8.0476,-34.877
+vizinho_mais_proximo,24,11,PB,Joao Pessoa,-7.1195,-34.845
+vizinho_mais_proximo,25,15,RN,Natal,-5.7945,-35.211
+vizinho_mais_proximo,26,9,CE,Fortaleza,-3.7172,-38.5433
+aproximacao_agm,0,0,MG,Belo Horizonte,-19.9167,-43.9345
+aproximacao_agm,1,21,RJ,Rio de Janeiro,-22.9068,-43.1729
+aproximacao_agm,2,24,SP,Sao Paulo,-23.5505,-46.6333
+aproximacao_agm,3,7,PR,Curitiba,-25.4284,-49.2733
+aproximacao_agm,4,8,SC,Florianopolis,-27.5954,-48.548
+aproximacao_agm,5,17,RS,Porto Alegre,-30.0346,-51.2177
+aproximacao_agm,6,26,ES,Vitoria,-20.3155,-40.3128
+aproximacao_agm,7,4,DF,Brasilia,-15.7939,-47.8828
+aproximacao_agm,8,10,GO,Goiania,-16.6869,-49.2648
+aproximacao_agm,9,5,MS,Campo Grande,-20.4697,-54.6201
+aproximacao_agm,10,6,MT,Cuiaba,-15.6014,-56.0979
+aproximacao_agm,11,16,TO,Palmas,-10.184,-48.3336
+aproximacao_agm,12,25,PI,Teresina,-5.0892,-42.8019
+aproximacao_agm,13,23,MA,Sao Luis,-2.5307,-44.3068
+aproximacao_agm,14,2,PA,Belem,-1.4558,-48.4902
+aproximacao_agm,15,12,AP,Macapa,0.0349,-51.0694
+aproximacao_agm,16,14,AM,Manaus,-3.119,-60.0217
+aproximacao_agm,17,3,RR,Boa Vista,2.8235,-60.6758
+aproximacao_agm,18,18,RO,Porto Velho,-8.7612,-63.9004
+aproximacao_agm,19,20,AC,Rio Branco,-9.9747,-67.81
+aproximacao_agm,20,9,CE,Fortaleza,-3.7172,-38.5433
+aproximacao_agm,21,15,RN,Natal,-5.7945,-35.211
+aproximacao_agm,22,11,PB,Joao Pessoa,-7.1195,-34.845
+aproximacao_agm,23,19,PE,Recife,-8.0476,-34.877
+aproximacao_agm,24,13,AL,Maceio,-9.6658,-35.7353
+aproximacao_agm,25,1,SE,Aracaju,-10.9472,-37.0731
+aproximacao_agm,26,22,BA,Salvador,-12.9714,-38.5014
+vmp_2opt,0,0,MG,Belo Horizonte,-19.9167,-43.9345
+vmp_2opt,1,26,ES,Vitoria,-20.3155,-40.3128
+vmp_2opt,2,22,BA,Salvador,-12.9714,-38.5014
+vmp_2opt,3,1,SE,Aracaju,-10.9472,-37.0731
+vmp_2opt,4,13,AL,Maceio,-9.6658,-35.7353
+vmp_2opt,5,19,PE,Recife,-8.0476,-34.877
+vmp_2opt,6,11,PB,Joao Pessoa,-7.1195,-34.845
+vmp_2opt,7,15,RN,Natal,-5.7945,-35.211
+vmp_2opt,8,9,CE,Fortaleza,-3.7172,-38.5433
+vmp_2opt,9,25,PI,Teresina,-5.0892,-42.8019
+vmp_2opt,10,23,MA,Sao Luis,-2.5307,-44.3068
+vmp_2opt,11,2,PA,Belem,-1.4558,-48.4902
+vmp_2opt,12,12,AP,Macapa,0.0349,-51.0694
+vmp_2opt,13,3,RR,Boa Vista,2.8235,-60.6758
+vmp_2opt,14,14,AM,Manaus,-3.119,-60.0217
+vmp_2opt,15,20,AC,Rio Branco,-9.9747,-67.81
+vmp_2opt,16,18,RO,Porto Velho,-8.7612,-63.9004
+vmp_2opt,17,16,TO,Palmas,-10.184,-48.3336
+vmp_2opt,18,4,DF,Brasilia,-15.7939,-47.8828
+vmp_2opt,19,10,GO,Goiania,-16.6869,-49.2648
+vmp_2opt,20,6,MT,Cuiaba,-15.6014,-56.0979
+vmp_2opt,21,5,MS,Campo Grande,-20.4697,-54.6201
+vmp_2opt,22,17,RS,Porto Alegre,-30.0346,-51.2177
+vmp_2opt,23,8,SC,Florianopolis,-27.5954,-48.548
+vmp_2opt,24,7,PR,Curitiba,-25.4284,-49.2733
+vmp_2opt,25,24,SP,Sao Paulo,-23.5505,-46.6333
+vmp_2opt,26,21,RJ,Rio de Janeiro,-22.9068,-43.1729
+agm_2opt,0,0,MG,Belo Horizonte,-19.9167,-43.9345
+agm_2opt,1,26,ES,Vitoria,-20.3155,-40.3128
+agm_2opt,2,22,BA,Salvador,-12.9714,-38.5014
+agm_2opt,3,1,SE,Aracaju,-10.9472,-37.0731
+agm_2opt,4,13,AL,Maceio,-9.6658,-35.7353
+agm_2opt,5,19,PE,Recife,-8.0476,-34.877
+agm_2opt,6,11,PB,Joao Pessoa,-7.1195,-34.845
+agm_2opt,7,15,RN,Natal,-5.7945,-35.211
+agm_2opt,8,9,CE,Fortaleza,-3.7172,-38.5433
+agm_2opt,9,25,PI,Teresina,-5.0892,-42.8019
+agm_2opt,10,23,MA,Sao Luis,-2.5307,-44.3068
+agm_2opt,11,2,PA,Belem,-1.4558,-48.4902
+agm_2opt,12,12,AP,Macapa,0.0349,-51.0694
+agm_2opt,13,3,RR,Boa Vista,2.8235,-60.6758
+agm_2opt,14,14,AM,Manaus,-3.119,-60.0217
+agm_2opt,15,20,AC,Rio Branco,-9.9747,-67.81
+agm_2opt,16,18,RO,Porto Velho,-8.7612,-63.9004
+agm_2opt,17,16,TO,Palmas,-10.184,-48.3336
+agm_2opt,18,4,DF,Brasilia,-15.7939,-47.8828
+agm_2opt,19,10,GO,Goiania,-16.6869,-49.2648
+agm_2opt,20,6,MT,Cuiaba,-15.6014,-56.0979
+agm_2opt,21,5,MS,Campo Grande,-20.4697,-54.6201
+agm_2opt,22,17,RS,Porto Alegre,-30.0346,-51.2177
+agm_2opt,23,8,SC,Florianopolis,-27.5954,-48.548
+agm_2opt,24,7,PR,Curitiba,-25.4284,-49.2733
+agm_2opt,25,24,SP,Sao Paulo,-23.5505,-46.6333
+agm_2opt,26,21,RJ,Rio de Janeiro,-22.9068,-43.1729

@@ -1,0 +1,8 @@
+chave,valor
+processador,"AMD Ryzen 7 5800X3D 8-Core Processor"
+sistema,"Linux 7.3.0-10-generic (x86_64)"
+compilador,"15.3.0"
+padrao_cpp,201703
+flags,"-std=c++17 -O2 -Wall -Wextra -pedantic"
+relogio,std::chrono::steady_clock
+resolucao_relogio_ns,20
