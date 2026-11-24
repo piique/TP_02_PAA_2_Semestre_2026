@@ -1,0 +1,248 @@
+== AMBIENTE ==
+  processador: AMD Ryzen 7 5800X3D 8-Core Processor
+  sistema: Linux 7.3.0-10-generic (x86_64)
+  compilador: 15.3.0
+  padrao_cpp: 201703
+  flags: -std=c++17 -O2 -Wall -Wextra -pedantic
+  relogio: std::chrono::steady_clock
+  resolucao_relogio_ns: 20
+
+== EXEMPLO DE CONSTRUCAO (uniforme, n = 12, semente 0) ==
+  arvore                 custo 2460223  razao sobre o otimo 0.7513
+  aproximacao_agm        custo 4285798  razao sobre o otimo 1.3088
+  vizinho_mais_proximo   custo 4125013  razao sobre o otimo 1.2597
+  vmp_2opt               custo 3387722  razao sobre o otimo 1.0345
+  agm_2opt               custo 3274640  razao sobre o otimo 1.0000
+  otimo                  custo 3274640  razao sobre o otimo 1.0000
+
+== EXATOS (familia uniforme) ==
+forca bruta: contadores == formulas em todas as execucoes? True
+held-karp:   contadores == formulas em todas as execucoes? True
+forca bruta: n max = 13; tempo = 3.988 s; rotas = 479001600; nos = 1302061345
+forca bruta: ns por no (n>=10): min 3.06 max 3.88
+  FB n=9: 0.3371 ms; razao t(n)/t(n-1) = 7.86 (teoria ~ 8)
+  FB n=10: 3.8279 ms; razao t(n)/t(n-1) = 11.36 (teoria ~ 9)
+  FB n=11: 36.4166 ms; razao t(n)/t(n-1) = 9.51 (teoria ~ 10)
+  FB n=12: 346.9806 ms; razao t(n)/t(n-1) = 9.53 (teoria ~ 11)
+  FB n=13: 3988.0839 ms; razao t(n)/t(n-1) = 11.49 (teoria ~ 12)
+held-karp: n max = 24; tempo = 1.515 s; transicoes = 1061158935; memoria = 771751936 B = 736 MiB
+  PD n=12: 0.0703 ms; razao t(n)/t(n-1) = 2.35 (teoria 2.44); ns/transicao = 1.247; tabela = 88,0 KiB
+  PD n=13: 0.1640 ms; razao t(n)/t(n-1) = 2.33 (teoria 2.40); ns/transicao = 1.213; tabela = 192 KiB
+  PD n=14: 0.3791 ms; razao t(n)/t(n-1) = 2.31 (teoria 2.36); ns/transicao = 1.186; tabela = 416 KiB
+  PD n=15: 0.8647 ms; razao t(n)/t(n-1) = 2.28 (teoria 2.33); ns/transicao = 1.160; tabela = 896 KiB
+  PD n=16: 1.9697 ms; razao t(n)/t(n-1) = 2.28 (teoria 2.31); ns/transicao = 1.145; tabela = 1,9 MiB
+  PD n=17: 4.5121 ms; razao t(n)/t(n-1) = 2.29 (teoria 2.29); ns/transicao = 1.147; tabela = 4,0 MiB
+  PD n=18: 9.9214 ms; razao t(n)/t(n-1) = 2.20 (teoria 2.27); ns/transicao = 1.113; tabela = 8,5 MiB
+  PD n=19: 22.1586 ms; razao t(n)/t(n-1) = 2.23 (teoria 2.25); ns/transicao = 1.105; tabela = 18,0 MiB
+  PD n=20: 65.3458 ms; razao t(n)/t(n-1) = 2.95 (teoria 2.24); ns/transicao = 1.458; tabela = 38,0 MiB
+  PD n=21: 147.3054 ms; razao t(n)/t(n-1) = 2.25 (teoria 2.22); ns/transicao = 1.479; tabela = 80,0 MiB
+  PD n=22: 320.4054 ms; razao t(n)/t(n-1) = 2.18 (teoria 2.21); ns/transicao = 1.455; tabela = 168 MiB
+  PD n=23: 704.4734 ms; razao t(n)/t(n-1) = 2.20 (teoria 2.20); ns/transicao = 1.454; tabela = 352 MiB
+  PD n=24: 1514.7551 ms; razao t(n)/t(n-1) = 2.15 (teoria 2.19); ns/transicao = 1.427; tabela = 736 MiB
+B&B uniforme: n max = 27
+  B&B n=10: tempo mediana 0.0100 ms [min 0.0032; max 0.02]; nos mediana 188 [min 45; max 497]; max/min nos = 11x; nao concluidos 0
+  B&B n=11: tempo mediana 0.0134 ms [min 0.0090; max 0.04]; nos mediana 258 [min 143; max 1279]; max/min nos = 9x; nao concluidos 0
+  B&B n=12: tempo mediana 0.0308 ms [min 0.0094; max 0.20]; nos mediana 663 [min 112; max 5107]; max/min nos = 46x; nao concluidos 0
+  B&B n=13: tempo mediana 0.0862 ms [min 0.0349; max 1.42]; nos mediana 1378 [min 518; max 55353]; max/min nos = 107x; nao concluidos 0
+  B&B n=14: tempo mediana 0.0795 ms [min 0.0229; max 1.08]; nos mediana 1322 [min 217; max 26638]; max/min nos = 123x; nao concluidos 0
+  B&B n=15: tempo mediana 0.3695 ms [min 0.0227; max 1.61]; nos mediana 5698 [min 199; max 39380]; max/min nos = 198x; nao concluidos 0
+  B&B n=16: tempo mediana 0.9711 ms [min 0.1249; max 3.25]; nos mediana 12460 [min 1094; max 95951]; max/min nos = 88x; nao concluidos 0
+  B&B n=17: tempo mediana 0.7456 ms [min 0.0500; max 5.88]; nos mediana 8090 [min 598; max 143439]; max/min nos = 240x; nao concluidos 0
+  B&B n=18: tempo mediana 3.3270 ms [min 0.4830; max 6.21]; nos mediana 37202 [min 2511; max 111329]; max/min nos = 44x; nao concluidos 0
+  B&B n=19: tempo mediana 1.0410 ms [min 0.2343; max 334.76]; nos mediana 7952 [min 1675; max 10867854]; max/min nos = 6488x; nao concluidos 0
+  B&B n=20: tempo mediana 3.4752 ms [min 0.5006; max 48.93]; nos mediana 39527 [min 2774; max 1160816]; max/min nos = 418x; nao concluidos 0
+  B&B n=21: tempo mediana 6.4722 ms [min 0.9530; max 69.36]; nos mediana 83946 [min 4957; max 1439143]; max/min nos = 290x; nao concluidos 0
+  B&B n=22: tempo mediana 15.4008 ms [min 1.3636; max 207.22]; nos mediana 203861 [min 7420; max 4840454]; max/min nos = 652x; nao concluidos 0
+  B&B n=23: tempo mediana 5.9680 ms [min 0.5139; max 213.04]; nos mediana 42207 [min 1639; max 3389425]; max/min nos = 2068x; nao concluidos 0
+  B&B n=24: tempo mediana 55.4700 ms [min 1.0839; max 681.30]; nos mediana 797275 [min 6997; max 15152032]; max/min nos = 2166x; nao concluidos 0
+  B&B n=25: tempo mediana 15.4429 ms [min 1.1077; max 1164.96]; nos mediana 157901 [min 5979; max 18346784]; max/min nos = 3069x; nao concluidos 0
+  B&B n=26: tempo mediana 41.0941 ms [min 2.2281; max 374.31]; nos mediana 325874 [min 17757; max 5407941]; max/min nos = 305x; nao concluidos 0
+  B&B n=27: tempo mediana 190.5788 ms [min 2.9645; max 10320.43]; nos mediana 2193288 [min 16236; max 100053717]; max/min nos = 6162x; nao concluidos 0
+extrapolacoes (tempo por operacao do maior n medido x contagem exata):
+  n=15: forca bruta 7.258e+02 s = 2.300e-05 anos (1.67e-15 idades do Universo); PD 1.064e-03 s; tabela PD 896 KiB
+  n=20: forca bruta 1.013e+09 s = 3.209e+01 anos (2.33e-09 idades do Universo); PD 6.399e-02 s; tabela PD 38,0 MiB
+  n=25: forca bruta 5.166e+15 s = 1.637e+08 anos (1.19e-02 idades do Universo); PD 3.305e+00 s; tabela PD 1,5 GiB
+  n=27: forca bruta 3.358e+18 s = 1.064e+11 anos (7.71e+00 idades do Universo); PD 1.557e+01 s; tabela PD 6,5 GiB
+  n=30: forca bruta 7.361e+22 s = 2.333e+15 anos (1.69e+05 idades do Universo); PD 1.556e+02 s; tabela PD 58,0 GiB
+  n=40: PD 2.908e+05 s = 3.4 dias; tabela PD 78,0 TiB
+
+== B&B POR FAMILIA ==
+teto de nos = 200000001
+  uniforme n=10: nos min 45 mediana 188 max 497; tempo mediana 0.0100 ms max 0.02 ms; nao concluidas 0/10; estados PD 2304
+  uniforme n=12: nos min 112 mediana 663 max 5107; tempo mediana 0.0308 ms max 0.20 ms; nao concluidas 0/10; estados PD 11264
+  uniforme n=14: nos min 217 mediana 1322 max 26638; tempo mediana 0.0795 ms max 1.08 ms; nao concluidas 0/10; estados PD 53248
+  uniforme n=16: nos min 1094 mediana 12460 max 95951; tempo mediana 0.9711 ms max 3.25 ms; nao concluidas 0/10; estados PD 245760
+  uniforme n=18: nos min 2511 mediana 37202 max 111329; tempo mediana 3.3270 ms max 6.21 ms; nao concluidas 0/10; estados PD 1114112
+  uniforme n=20: nos min 2774 mediana 39527 max 1160816; tempo mediana 3.4752 ms max 48.93 ms; nao concluidas 0/10; estados PD 4980736
+  uniforme n=22: nos min 7420 mediana 203861 max 4840454; tempo mediana 15.4008 ms max 207.22 ms; nao concluidas 0/10; estados PD 22020096
+  uniforme n=24: nos min 6997 mediana 797275 max 15152032; tempo mediana 55.4700 ms max 681.30 ms; nao concluidas 0/10; estados PD 96468992
+  uniforme n=26: nos min 17757 mediana 325874 max 5407941; tempo mediana 41.0941 ms max 374.31 ms; nao concluidas 0/10; estados PD 419430400
+  uniforme n=27: nos min 16236 mediana 2193288 max 100053717; tempo mediana 190.5788 ms max 10320.43 ms; nao concluidas 0/10; estados PD 872415232
+  nao_metrica n=10: nos min 57 mediana 808 max 2830; tempo mediana 0.0267 ms max 0.06 ms; nao concluidas 0/10; estados PD 2304
+  nao_metrica n=12: nos min 257 mediana 2500 max 9896; tempo mediana 0.1280 ms max 0.34 ms; nao concluidas 0/10; estados PD 11264
+  nao_metrica n=14: nos min 609 mediana 4536 max 68585; tempo mediana 0.4439 ms max 2.34 ms; nao concluidas 0/10; estados PD 53248
+  nao_metrica n=16: nos min 4774 mediana 34164 max 118669; tempo mediana 2.6710 ms max 5.93 ms; nao concluidas 0/10; estados PD 245760
+  nao_metrica n=18: nos min 18211 mediana 104634 max 212989; tempo mediana 9.5013 ms max 15.20 ms; nao concluidas 0/10; estados PD 1114112
+  nao_metrica n=20: nos min 40418 mediana 223692 max 3853551; tempo mediana 23.7030 ms max 190.50 ms; nao concluidas 0/10; estados PD 4980736
+  nao_metrica n=22: nos min 123804 mediana 1308160 max 4987124; tempo mediana 136.7365 ms max 375.06 ms; nao concluidas 0/10; estados PD 22020096
+  agrupada n=10: nos min 146 mediana 1927 max 31076; tempo mediana 0.0415 ms max 0.36 ms; nao concluidas 0/10; estados PD 2304
+  agrupada n=12: nos min 1980 mediana 33538 max 2233955; tempo mediana 0.5595 ms max 24.52 ms; nao concluidas 0/10; estados PD 11264
+  agrupada n=14: nos min 7867 mediana 80362 max 200000001; tempo mediana 1.6171 ms max 2319.90 ms; nao concluidas 1/10; estados PD 53248
+  agrupada n=16: nos min 12728 mediana 3070454 max 95443858; tempo mediana 53.6062 ms max 1394.34 ms; nao concluidas 0/10; estados PD 245760
+  agrupada n=18: nos min 51236 mediana 4433630 max 200000001; tempo mediana 90.0959 ms max 3188.40 ms; nao concluidas 2/10; estados PD 1114112
+  uniforme: total de execucoes 240, nao concluidas 0; ns por no (mediana das instancias com >= 1e5 nos) = 74.8
+  nao_metrica: total de execucoes 190, nao concluidas 0; ns por no (mediana das instancias com >= 1e5 nos) = 81.4
+  agrupada: total de execucoes 150, nao concluidas 3; ns por no (mediana das instancias com >= 1e5 nos) = 16.3
+
+== QUALIDADE CONTRA O OTIMO (instancias pequenas) ==
+instancias por celula: 50; tamanhos: [np.int64(6), np.int64(8), np.int64(10), np.int64(12), np.int64(14), np.int64(16), np.int64(18), np.int64(20)]; total: 1600
+  uniforme     vizinho_mais_proximo   media 1.1193 mediana 1.1043 max 1.4937 otimas 9.2%
+      n=6: media 1.0785 max 1.2528
+      n=12: media 1.1175 max 1.2901
+      n=20: media 1.1521 max 1.4856
+  uniforme     aproximacao_agm        media 1.1600 mediana 1.1555 max 1.4476 otimas 6.5%
+      n=6: media 1.0840 max 1.2073
+      n=12: media 1.1468 max 1.4248
+      n=20: media 1.2234 max 1.4423
+  uniforme     vmp_2opt               media 1.0118 mediana 1.0000 max 1.1549 otimas 63.2%
+      n=6: media 1.0009 max 1.0288
+      n=12: media 1.0137 max 1.0787
+      n=20: media 1.0271 max 1.1549
+  uniforme     agm_2opt               media 1.0156 mediana 1.0000 max 1.1586 otimas 60.5%
+      n=6: media 1.0009 max 1.0288
+      n=12: media 1.0176 max 1.1116
+      n=20: media 1.0350 max 1.1586
+  agrupada     vizinho_mais_proximo   media 1.0424 mediana 1.0303 max 1.2602 otimas 4.2%
+      n=6: media 1.0103 max 1.0426
+      n=12: media 1.0397 max 1.1648
+      n=20: media 1.0635 max 1.2074
+  agrupada     aproximacao_agm        media 1.0531 mediana 1.0288 max 1.3233 otimas 6.2%
+      n=6: media 1.0067 max 1.0426
+      n=12: media 1.0583 max 1.2867
+      n=20: media 1.0888 max 1.2746
+  agrupada     vmp_2opt               media 1.0024 mediana 1.0000 max 1.0471 otimas 62.3%
+      n=6: media 1.0002 max 1.0056
+      n=12: media 1.0017 max 1.0215
+      n=20: media 1.0059 max 1.0195
+  agrupada     agm_2opt               media 1.0024 mediana 1.0000 max 1.0471 otimas 64.5%
+      n=6: media 1.0002 max 1.0056
+      n=12: media 1.0022 max 1.0215
+      n=20: media 1.0053 max 1.0368
+  grade        vizinho_mais_proximo   media 1.1942 mediana 1.2000 max 1.7371 otimas 13.0%
+      n=6: media 1.1196 max 1.3333
+      n=12: media 1.2102 max 1.4529
+      n=20: media 1.2140 max 1.3856
+  grade        aproximacao_agm        media 1.2738 mediana 1.2578 max 1.7237 otimas 8.0%
+      n=6: media 1.1712 max 1.5395
+      n=12: media 1.2997 max 1.4869
+      n=20: media 1.3393 max 1.6744
+  grade        vmp_2opt               media 1.0173 mediana 1.0000 max 1.1237 otimas 71.0%
+      n=6: media 1.0000 max 1.0000
+      n=12: media 1.0269 max 1.1031
+      n=20: media 1.0406 max 1.1237
+  grade        agm_2opt               media 1.0216 mediana 1.0000 max 1.1292 otimas 66.0%
+      n=6: media 1.0000 max 1.0000
+      n=12: media 1.0449 max 1.1031
+      n=20: media 1.0464 max 1.1245
+  nao_metrica  vizinho_mais_proximo   media 1.3910 mediana 1.3501 max 2.7191 otimas 7.2%
+      n=6: media 1.1699 max 1.8629
+      n=12: media 1.3335 max 1.8005
+      n=20: media 1.5792 max 2.2715
+  nao_metrica  aproximacao_agm        media 1.8929 mediana 1.7750 max 4.4747 otimas 3.2%
+      n=6: media 1.2138 max 1.9297
+      n=12: media 1.7242 max 2.4421
+      n=20: media 2.6463 max 4.4747
+  nao_metrica  vmp_2opt               media 1.0883 mediana 1.0497 max 1.6019 otimas 33.0%
+      n=6: media 1.0096 max 1.2357
+      n=12: media 1.0878 max 1.6019
+      n=20: media 1.1603 max 1.3867
+  nao_metrica  agm_2opt               media 1.1056 mediana 1.0592 max 1.7094 otimas 31.8%
+      n=6: media 1.0116 max 1.2357
+      n=12: media 1.0843 max 1.6255
+      n=20: media 1.2080 max 1.6778
+limites inferiores / otimo:
+  uniforme     AGM/otimo media 0.7463 min 0.5402; 1-arvore/otimo media 0.99948 min 0.97671; limite == otimo em 92.2%
+  agrupada     AGM/otimo media 0.5908 min 0.5034; 1-arvore/otimo media 0.99997 min 0.99723; limite == otimo em 96.2%
+  grade        AGM/otimo media 0.9107 min 0.8333; 1-arvore/otimo media 1.00000 min 1.00000; limite == otimo em 100.0%
+  nao_metrica  AGM/otimo media 0.5727 min 0.2547; 1-arvore/otimo media 0.99778 min 0.93580; limite == otimo em 80.0%
+instancias metricas: maior razao AGM/otimo = 1.7237 (garantia: 2)
+nao metricas: AGM/otimo > 2 em 37.0% das instancias; em n=20: 88.0%; maior razao 4.475
+nao metricas: otimo medio em n=20 = 1880662
+
+== ESCALA (instancias grandes) ==
+  uniforme vizinho_mais_proximo   expoente log-log (n>=200) = 1.932; n=20: 0.00019 ms; n=50: 0.00106 ms; n=100: 0.00470 ms; n=200: 0.01813 ms; n=500: 0.10784 ms; n=1000: 0.40303 ms; n=2000: 1.55901 ms
+  uniforme aproximacao_agm        expoente log-log (n>=200) = 2.082; n=20: 0.00045 ms; n=50: 0.00226 ms; n=100: 0.00836 ms; n=200: 0.03397 ms; n=500: 0.30234 ms; n=1000: 1.13182 ms; n=2000: 4.17058 ms
+  uniforme vmp_2opt               expoente log-log (n>=200) = 2.161; n=20: 0.00121 ms; n=50: 0.00878 ms; n=100: 0.04083 ms; n=200: 0.20198 ms; n=500: 1.36113 ms; n=1000: 6.55187 ms; n=2000: 28.66147 ms
+  uniforme agm_2opt               expoente log-log (n>=200) = 2.235; n=20: 0.00148 ms; n=50: 0.01108 ms; n=100: 0.04916 ms; n=200: 0.18274 ms; n=500: 1.57265 ms; n=1000: 7.23869 ms; n=2000: 31.28839 ms
+  -- uniforme (desvio % medio sobre o limite de 1-arvore) --
+     n=   20 inst=20: VMP 14.76% (0.0002 ms); AGM 23.30% (0.0004 ms); VMP+2-opt 2.75% (0.0012 ms); AGM+2-opt 4.63% (0.0015 ms); AGM/1-arvore = 0.787
+     n=   50 inst=20: VMP 22.37% (0.0011 ms); AGM 30.34% (0.0023 ms); VMP+2-opt 5.80% (0.0088 ms); AGM+2-opt 8.25% (0.0111 ms); AGM/1-arvore = 0.845
+     n=  100 inst=20: VMP 24.01% (0.0047 ms); AGM 35.55% (0.0084 ms); VMP+2-opt 8.55% (0.0408 ms); AGM+2-opt 8.32% (0.0492 ms); AGM/1-arvore = 0.876
+     n=  200 inst=20: VMP 27.31% (0.0181 ms); AGM 36.40% (0.0340 ms); VMP+2-opt 8.76% (0.2020 ms); AGM+2-opt 10.29% (0.1827 ms); AGM/1-arvore = 0.893
+     n=  500 inst=10: VMP 27.16% (0.1078 ms); AGM 39.09% (0.3023 ms); VMP+2-opt 8.94% (1.3611 ms); AGM+2-opt 10.82% (1.5726 ms); AGM/1-arvore = 0.903
+     n= 1000 inst=5: VMP 26.79% (0.4030 ms); AGM 37.78% (1.1318 ms); VMP+2-opt 9.12% (6.5519 ms); AGM+2-opt 11.40% (7.2387 ms); AGM/1-arvore = 0.906
+     n= 2000 inst=3: VMP 27.30% (1.5590 ms); AGM 39.94% (4.1706 ms); VMP+2-opt 9.18% (28.6615 ms); AGM+2-opt 11.16% (31.2884 ms); AGM/1-arvore = 0.911
+     2-opt (a partir de VMP): varreduras medias por n: 20:2.6, 50:3.6, 100:4.1, 200:5.0, 500:5.3, 1000:6.0, 2000:6.3
+     2-opt (a partir de VMP): melhorias medias por n: 20:6, 50:15, 100:31, 200:67, 500:157, 1000:302, 2000:601
+  -- agrupada (desvio % medio sobre o limite de 1-arvore) --
+     n=   20 inst=20: VMP 5.38% (0.0002 ms); AGM 9.65% (0.0004 ms); VMP+2-opt 0.47% (0.0012 ms); AGM+2-opt 0.51% (0.0015 ms); AGM/1-arvore = 0.639
+     n=   50 inst=20: VMP 12.17% (0.0011 ms); AGM 21.26% (0.0022 ms); VMP+2-opt 1.44% (0.0100 ms); AGM+2-opt 1.72% (0.0112 ms); AGM/1-arvore = 0.710
+     n=  100 inst=20: VMP 16.27% (0.0047 ms); AGM 30.06% (0.0084 ms); VMP+2-opt 2.71% (0.0412 ms); AGM+2-opt 4.48% (0.0493 ms); AGM/1-arvore = 0.762
+     n=  200 inst=20: VMP 24.10% (0.0179 ms); AGM 32.18% (0.0336 ms); VMP+2-opt 5.96% (0.2019 ms); AGM+2-opt 10.90% (0.2198 ms); AGM/1-arvore = 0.800
+     n=  500 inst=10: VMP 31.55% (0.1065 ms); AGM 37.75% (0.3124 ms); VMP+2-opt 9.19% (1.7329 ms); AGM+2-opt 15.89% (1.8249 ms); AGM/1-arvore = 0.839
+     n= 1000 inst=5: VMP 34.12% (0.3998 ms); AGM 41.09% (1.1944 ms); VMP+2-opt 13.02% (6.5523 ms); AGM+2-opt 18.41% (7.3540 ms); AGM/1-arvore = 0.869
+     n= 2000 inst=3: VMP 31.72% (1.5599 ms); AGM 39.99% (4.4609 ms); VMP+2-opt 13.47% (33.0983 ms); AGM+2-opt 16.26% (31.6883 ms); AGM/1-arvore = 0.876
+     2-opt (a partir de VMP): varreduras medias por n: 20:2.9, 50:4.0, 100:4.3, 200:5.2, 500:6.1, 1000:5.8, 2000:7.3
+     2-opt (a partir de VMP): melhorias medias por n: 20:7, 50:25, 100:43, 200:94, 500:205, 1000:389, 2000:676
+  -- grade (desvio % medio sobre o otimo) --
+     n=   36 inst=20: VMP 27.30% (0.0006 ms); AGM 39.45% (0.0011 ms); VMP+2-opt 4.32% (0.0040 ms); AGM+2-opt 5.13% (0.0046 ms); AGM/1-arvore = 0.972
+     n=  100 inst=20: VMP 26.65% (0.0046 ms); AGM 39.86% (0.0080 ms); VMP+2-opt 5.51% (0.0320 ms); AGM+2-opt 6.41% (0.0356 ms); AGM/1-arvore = 0.990
+     n=  196 inst=20: VMP 27.82% (0.0179 ms); AGM 42.26% (0.0297 ms); VMP+2-opt 5.61% (0.1596 ms); AGM+2-opt 6.70% (0.1366 ms); AGM/1-arvore = 0.995
+     n=  484 inst=10: VMP 25.80% (0.1058 ms); AGM 42.66% (0.2109 ms); VMP+2-opt 5.78% (1.1714 ms); AGM+2-opt 7.52% (1.1448 ms); AGM/1-arvore = 0.998
+     n= 1024 inst=3: VMP 25.03% (0.4351 ms); AGM 43.06% (0.9050 ms); VMP+2-opt 5.39% (6.9402 ms); AGM+2-opt 7.32% (5.2447 ms); AGM/1-arvore = 0.999
+     n= 1936 inst=3: VMP 24.47% (1.4940 ms); AGM 42.17% (3.1201 ms); VMP+2-opt 6.22% (22.5379 ms); AGM+2-opt 7.44% (19.9805 ms); AGM/1-arvore = 0.999
+     2-opt (a partir de VMP): varreduras medias por n: 36:2.8, 100:3.2, 196:3.9, 484:4.5, 1024:5.3, 1936:4.7
+     2-opt (a partir de VMP): melhorias medias por n: 36:9, 100:27, 196:55, 484:126, 1024:251, 1936:469
+  -- nao_metrica (desvio % medio sobre o limite de 1-arvore) --
+     n=   20 inst=20: VMP 53.81% (0.0002 ms); AGM 177.65% (0.0004 ms); VMP+2-opt 11.81% (0.0012 ms); AGM+2-opt 22.90% (0.0015 ms); AGM/1-arvore = 0.596
+     n=   50 inst=20: VMP 93.01% (0.0010 ms); AGM 420.50% (0.0022 ms); VMP+2-opt 30.77% (0.0099 ms); AGM+2-opt 41.87% (0.0134 ms); AGM/1-arvore = 0.588
+     n=  100 inst=20: VMP 128.71% (0.0047 ms); AGM 977.21% (0.0081 ms); VMP+2-opt 48.64% (0.0411 ms); AGM+2-opt 68.91% (0.0681 ms); AGM/1-arvore = 0.579
+     n=  200 inst=20: VMP 155.95% (0.0186 ms); AGM 1920.28% (0.0332 ms); VMP+2-opt 61.50% (0.2023 ms); AGM+2-opt 109.21% (0.3889 ms); AGM/1-arvore = 0.586
+     n=  500 inst=10: VMP 203.83% (0.1123 ms); AGM 4802.16% (0.2413 ms); VMP+2-opt 88.55% (1.6155 ms); AGM+2-opt 194.73% (3.0440 ms); AGM/1-arvore = 0.597
+     n= 1000 inst=5: VMP 235.04% (0.4191 ms); AGM 9765.75% (0.9140 ms); VMP+2-opt 99.37% (7.6070 ms); AGM+2-opt 299.01% (13.5256 ms); AGM/1-arvore = 0.592
+     n= 2000 inst=3: VMP 262.31% (1.6031 ms); AGM 19669.58% (3.4788 ms); VMP+2-opt 118.47% (28.8673 ms); AGM+2-opt 425.78% (77.4321 ms); AGM/1-arvore = 0.585
+     2-opt (a partir de VMP): varreduras medias por n: 20:3.1, 50:4.2, 100:4.3, 200:4.9, 500:6.0, 1000:6.6, 2000:6.7
+     2-opt (a partir de VMP): melhorias medias por n: 20:6, 50:14, 100:23, 200:36, 500:70, 1000:98, 2000:149
+  instancias metricas: maior AGM/limite_agm = 1.8983 (garantia: 2)
+  nao_metrica n=20: AGM media = 1100946 (Frieze: zeta(3) x 1e6 = 1202057); limite 1-arvore medio = 1858723 (Wastlund: 2,0415 x 1e6); VMP custo/limite = 1.54; AGM custo/limite = 2.78; VMP+2-opt custo/limite = 1.12; AGM+2-opt custo/limite = 1.23
+  nao_metrica n=50: AGM media = 1244593 (Frieze: zeta(3) x 1e6 = 1202057); limite 1-arvore medio = 2114533 (Wastlund: 2,0415 x 1e6); VMP custo/limite = 1.93; AGM custo/limite = 5.20; VMP+2-opt custo/limite = 1.31; AGM+2-opt custo/limite = 1.42
+  nao_metrica n=100: AGM media = 1148076 (Frieze: zeta(3) x 1e6 = 1202057); limite 1-arvore medio = 1984968 (Wastlund: 2,0415 x 1e6); VMP custo/limite = 2.29; AGM custo/limite = 10.77; VMP+2-opt custo/limite = 1.49; AGM+2-opt custo/limite = 1.69
+  nao_metrica n=200: AGM media = 1187186 (Frieze: zeta(3) x 1e6 = 1202057); limite 1-arvore medio = 2027930 (Wastlund: 2,0415 x 1e6); VMP custo/limite = 2.56; AGM custo/limite = 20.20; VMP+2-opt custo/limite = 1.61; AGM+2-opt custo/limite = 2.09
+  nao_metrica n=500: AGM media = 1210566 (Frieze: zeta(3) x 1e6 = 1202057); limite 1-arvore medio = 2028980 (Wastlund: 2,0415 x 1e6); VMP custo/limite = 3.04; AGM custo/limite = 49.02; VMP+2-opt custo/limite = 1.89; AGM+2-opt custo/limite = 2.95
+  nao_metrica n=1000: AGM media = 1215636 (Frieze: zeta(3) x 1e6 = 1202057); limite 1-arvore medio = 2054179 (Wastlund: 2,0415 x 1e6); VMP custo/limite = 3.35; AGM custo/limite = 98.66; VMP+2-opt custo/limite = 1.99; AGM+2-opt custo/limite = 3.99
+  nao_metrica n=2000: AGM media = 1237324 (Frieze: zeta(3) x 1e6 = 1202057); limite 1-arvore medio = 2113911 (Wastlund: 2,0415 x 1e6); VMP custo/limite = 3.62; AGM custo/limite = 197.70; VMP+2-opt custo/limite = 2.18; AGM+2-opt custo/limite = 5.26
+
+== CAPITAIS ==
+  branch_and_bound       13798.0 km; razao 1.0000; tempo 31.26622 ms; nos 264184; podas 247978; AGMs 37252; concluido 1
+  vizinho_mais_proximo   17638.2 km; razao 1.2783; tempo 0.00033 ms; nos 0; podas 0; AGMs 351; concluido 1
+  aproximacao_agm        17751.9 km; razao 1.2866; tempo 0.00070 ms; nos 0; podas 0; AGMs 351; concluido 1
+  vmp_2opt               14211.9 km; razao 1.0300; tempo 0.00223 ms; nos 0; podas 0; AGMs 972; concluido 1
+  agm_2opt               14211.9 km; razao 1.0300; tempo 0.00324 ms; nos 0; podas 0; AGMs 1296; concluido 1
+  limite AGM 11511.6 km; limite 1-arvore 13798.0 km; otimo 13798.0 km
+  rota otima: MG > ES > RJ > SP > PR > SC > RS > MS > MT > AC > RO > AM > RR > AP > PA > MA > PI > CE > RN > PB > PE > AL > SE > BA > TO > DF > GO > MG
+  rota otima (cidades): Belo Horizonte, Vitoria, Rio de Janeiro, Sao Paulo, Curitiba, Florianopolis, Porto Alegre, Campo Grande, Cuiaba, Rio Branco, Porto Velho, Manaus, Boa Vista, Macapa, Belem, Sao Luis, Teresina, Fortaleza, Natal, Joao Pessoa, Recife, Maceio, Aracaju, Salvador, Palmas, Brasilia, Goiania
+
+== GUARDA CONTRA INTERFERENCIA ==
+  referencia 0.2130 ms; maior calibracao aceita 0.2252 ms (+5.73%); rodadas descartadas 55; esperas esgotadas 0; referencia rebaixada 0
+  exatos.csv: calibracao por medida: min 0.2145 max 0.2252 ms (max/referencia = 1.0573); linhas com descartes: 16 de 661
+  escala.csv: calibracao por medida: min 0.2195 max 0.2237 ms (max/referencia = 1.0499); linhas com descartes: 111 de 1480
+  capitais.csv: calibracao por medida: min 0.2198 max 0.2207 ms (max/referencia = 1.0362); linhas com descartes: 0 de 5
+  bateria confiavel (sem esperas esgotadas nem referencia rebaixada)? True
+
+== CONFERENCIA DE AFIRMACOES DO TEXTO ==
+  capitais: limite de 1-arvore == otimo? True
+  capitais: B&B concluido? True
+  uniforme: AGM pior que VMP pior que VMP+2-opt em todos os tamanhos? True
+  uniforme: todas as execucoes do B&B concluidas? True
+  nao metrica: todas as execucoes do B&B concluidas? True
+

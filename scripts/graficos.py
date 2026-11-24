@@ -927,7 +927,7 @@ def tex_escape(texto):
 
 
 def numeros():
-    """
+    r"""
     Numeros citados no TEXTO do relatorio -> relatorio/tabelas/numeros.tex.
 
     Cada valor vira um comando LaTeX (\FBnMax, \CapOtimo, ...), de modo que a
