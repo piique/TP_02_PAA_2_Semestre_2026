@@ -92,9 +92,10 @@
   experimental comparison of three exact algorithms (brute force, Held--Karp
   dynamic programming, branch-and-bound) and three heuristics (nearest
   neighbour, the spanning-tree 2-approximation, 2-opt). Brute force stops at
-  \FBnMax{} cities and dynamic programming at \PDnMax, limited by memory rather
-  than time; branch-and-bound reaches \BBnMax, but its running time varies by
-  orders of magnitude between instances of the same size. The heuristics solve
+  \FBnMax{} cities, limited by time; dynamic programming is limited by memory
+  instead (tens of gigabytes for 30 cities); branch-and-bound reaches
+  \BBnMax, but its running time varies by orders of magnitude between
+  instances of the same size. The heuristics solve
   \EscNmaxSemPonto{} cities in milliseconds, within \EscVMPdoisuniInt\% to
   \EscAGMuniInt\% of a certified lower bound. The only algorithm with a
   constant-factor guarantee had the worst average quality.
@@ -106,10 +107,10 @@
   NP-completude à comparação experimental de três algoritmos exatos (força
   bruta, programação dinâmica de Held--Karp e \textit{branch-and-bound}) e
   três heurísticas (vizinho mais próximo, 2-aproximação pela árvore geradora
-  mínima e 2-opt). A força bruta para em \FBnMax{} cidades e a programação
-  dinâmica em \PDnMax, limitada pela memória e não pelo tempo; o
-  \textit{branch-and-bound} chega a \BBnMax, mas seu tempo varia ordens de
-  grandeza entre instâncias de mesmo tamanho. As heurísticas resolvem
+  mínima e 2-opt). A força bruta para em \FBnMax{} cidades, por tempo; a
+  programação dinâmica é limitada pela memória (dezenas de gigabytes para 30
+  cidades); o \textit{branch-and-bound} chega a \BBnMax, mas seu tempo varia
+  ordens de grandeza entre instâncias de mesmo tamanho. As heurísticas resolvem
   \EscNmax{} cidades em milissegundos, entre \EscVMPdoisuniInt\% e
   \EscAGMuniInt\% acima de um limite inferior certificado. O único algoritmo
   com garantia constante teve a pior qualidade média.

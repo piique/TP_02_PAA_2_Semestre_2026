@@ -8,12 +8,13 @@
 \section{Código-fonte}
 \label{sec:anexo}
 
-Reproduzem-se a seguir, na íntegra, os dois arquivos que contêm os algoritmos
+Reproduzem-se a seguir, na íntegra, os três arquivos que contêm os algoritmos
 avaliados: \texttt{exatos.cpp} (força bruta, programação dinâmica de
-Held--Karp e \textit{branch-and-bound}) e \texttt{heuristicas.cpp} (vizinho
-mais próximo, 2-aproximação pela árvore geradora mínima e 2-opt). O repositório
+Held--Karp e \textit{branch-and-bound}), \texttt{heuristicas.cpp} (vizinho
+mais próximo, 2-aproximação pela árvore geradora mínima e 2-opt) e
+\texttt{limites.cpp} (limites inferiores). O repositório
 \url{https://github.com/piique/TP_02_PAA_2_Semestre_2026} contém o restante do
-projeto: os limites inferiores (\texttt{limites.cpp}), os geradores de
+projeto: os geradores de
 instâncias (\texttt{instancia.cpp}), o procedimento de medição e a bateria de
 validação (\texttt{experimentos.cpp}), os arquivos de resultados e os
 \textit{scripts} que geram as figuras e tabelas deste relatório.
@@ -23,3 +24,7 @@ validação (\texttt{experimentos.cpp}), os arquivos de resultados e os
 
 \lstinputlisting[caption={\texttt{heuristicas.cpp}: heurísticas e algoritmo de
   aproximação.}, label={cod:heuristicas}]{codigo/heuristicas.cpp}
+
+\lstinputlisting[caption={\texttt{limites.cpp}: limites inferiores (árvore
+  geradora mínima e 1-árvores com relaxação lagrangiana).},
+  label={cod:limites}]{codigo/limites.cpp}

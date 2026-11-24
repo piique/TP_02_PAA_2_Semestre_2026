@@ -243,6 +243,10 @@ nao metricas: otimo medio em n=20 = 1880662
   capitais: limite de 1-arvore == otimo? True
   capitais: B&B concluido? True
   uniforme: AGM pior que VMP pior que VMP+2-opt em todos os tamanhos? True
+  E3 (instancias grandes): celulas em que a 2-aproximacao NAO e a pior das tres: nenhuma
+  E2 (ate 20 cidades): celulas em que a 2-aproximacao NAO e a pior das tres: ['agrupada n=6 (AGM 1.00669 x VMP 1.01035)', 'agrupada n=10 (AGM 1.03416 x VMP 1.03422)']
+  uniforme: o B&B tem a menor mediana de tempo a partir de n = 10
+  uniforme: razao estados da PD / mediana de nos do B&B: n=6: 1.9, n=8: 10.9, n=10: 12.2, n=27: 397.8
   uniforme: todas as execucoes do B&B concluidas? True
   nao metrica: todas as execucoes do B&B concluidas? True
 

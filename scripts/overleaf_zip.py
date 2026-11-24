@@ -31,7 +31,7 @@ EXCLUIR_SUFIXOS = (
 EXCLUIR_NOMES = {"compilar.sh", ".gitignore", "LEIAME.md", "Projeto.pdf"}
 
 # Arquivos de src/ reproduzidos no anexo do relatorio (ver relatorio/secoes/anexo.tex).
-ARQUIVOS_DO_ANEXO = ("exatos.cpp", "heuristicas.cpp")
+ARQUIVOS_DO_ANEXO = ("exatos.cpp", "heuristicas.cpp", "limites.cpp")
 
 # Data fixa nos metadados do ZIP: o mesmo conteudo gera sempre o mesmo arquivo.
 DATA_FIXA = (2026, 1, 1, 0, 0, 0)

@@ -14,16 +14,16 @@ instâncias.
 Retomando a pergunta da Seção~\ref{sec:introducao}:
 
 \textbf{Até que tamanho é possível obter o ótimo?} Depende de como se paga. A
-força bruta para em \FBnMax{} cidades, por tempo. A programação dinâmica para
-em \PDnMax, por memória: resolveria 30 cidades em minutos, se dispusesse de
-\ExtPDmemTrinta. O \textit{branch-and-bound} resolveu as 27 capitais
+força bruta para em \FBnMax{} cidades, por tempo. A programação dinâmica é
+limitada pela memória: executada até \PDnMax{} cidades, resolveria 30 em
+minutos, se dispusesse de \ExtPDmemTrinta. O \textit{branch-and-bound} resolveu as 27 capitais
 brasileiras em \CapTempoBB{} e provou que a menor rota entre elas mede
 \CapOtimo~km, mas não concluiu uma instância agrupada de \BBagrPrimeiroN{}
 cidades: seu limite está na estrutura da instância e na qualidade do limite
 inferior, não em $n$.
 
-\textbf{Quanto se perde com uma heurística?} Pouco, e em tempo desprezível. O
-2-opt aplicado à rota do vizinho mais próximo ficou a \QualVMPdoisUniVinte\% do
+\textbf{Quanto se perde com uma heurística?} Pouco, e em tempo desprezível. Na
+família Uniforme, o 2-opt aplicado à rota do vizinho mais próximo ficou a \QualVMPdoisUniVinte\% do
 ótimo com 20 cidades e a no máximo \EscVMPdoisuni\% com \EscNmax, em
 \EscTempoVMPdois. A segunda cifra só pôde ser afirmada porque um limite
 inferior permite certificar a qualidade de uma rota sem conhecer o ótimo.
@@ -43,10 +43,10 @@ memória e no compilador, e não nos algoritmos.
 
 \subsection{Trabalhos futuros}
 
-Os resultados apontam três continuações naturais: usar o limite de 1-árvore na
+Os resultados apontam quatro continuações naturais: usar o limite de 1-árvore na
 poda do \textit{branch-and-bound}, como em \cite{held1971}, o que deve
 eliminar a fragilidade observada nas instâncias agrupadas; implementar o
 algoritmo de \cite{christofides1976}, para comparar uma garantia de $3/2$ com
-a de 2; e acrescentar listas de vizinhos e trocas mais profundas à busca
-local, na direção de \cite{lin1973}, além de avaliar os algoritmos sobre as
+a de 2; acrescentar listas de vizinhos e trocas mais profundas à busca
+local, na direção de \cite{lin1973}; e avaliar os algoritmos sobre as
 instâncias da TSPLIB \cite{reinelt1991} e sobre distâncias rodoviárias.

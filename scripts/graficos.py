@@ -428,7 +428,12 @@ def exatos():
     ]
     for n in (15, 20, 25, 27, 30, 40):
         fbt = duracao(prever_fb(n)) if n <= 30 else "--"
-        linhas.append(f"{n} & {fbt} & {duracao(prever_pd(n))} & {memoria(memoria_pd(n))} \\\\")
+        if n in t_pd.index:   # tamanho executado: mostra o valor medido
+            pdt = tempo_tex(t_pd[n] * 1000) + "$^\\dagger$"
+            mem = memoria(memoria_pd(n)) + "$^\\dagger$"
+        else:
+            pdt, mem = duracao(prever_pd(n)), memoria(memoria_pd(n))
+        linhas.append(f"{n} & {fbt} & {pdt} & {mem} \\\\")
     linhas += ["\\hline", "\\end{tabular}"]
     gravar_tabela("extrapolacao.tex", linhas)
 
@@ -942,7 +947,10 @@ def numeros():
 
     # --- Ambiente ---------------------------------------------------------------
     a = dict(zip(amb["chave"], amb["valor"].astype(str)))
-    N["AmbProcessador"] = tex_escape(a.get("processador") or "não identificado")
+    processador = (a.get("processador") or "não identificado").strip()
+    if processador.endswith(" Processor"):
+        processador = processador[: -len(" Processor")]   # "... 8-Core Processor" -> "... 8-Core"
+    N["AmbProcessador"] = tex_escape(processador)
     N["AmbSistema"] = tex_escape(a.get("sistema") or "não identificado")
     N["AmbCompilador"] = tex_escape(a.get("compilador", "?"))
     N["AmbFlags"] = tex_escape(a.get("flags", "?"))
@@ -1027,6 +1035,7 @@ def numeros():
 
     N["LimAGMuniformePct"] = br(100.0 * razao("uniforme", "limite_agm").mean(), 0)
     N["LimAGMagrupadaPct"] = br(100.0 * razao("agrupada", "limite_agm").mean(), 0)
+    N["LimAGMnaometricaPct"] = br(100.0 * razao("nao_metrica", "limite_agm").mean(), 0)
     N["LimUmaFolgaAgrupada"] = br(100.0 * (1.0 - razao("agrupada", "limite_1arvore").mean()), 3)
     for fam, nome in (("agrupada", "Agrupada"), ("nao_metrica", "NaoMetrica")):
         sub = q[q["tipo"] == fam]
@@ -1058,6 +1067,9 @@ def numeros():
         m = eu[eu["algoritmo"] == alg].groupby("n")["tempo_mediana_ms"].median()
         g = m[m.index >= 200]
         N["Exp" + nome] = br(np.polyfit(np.log(g.index.values.astype(float)), np.log(g.values), 1)[0], 2)
+    tetos = [celula(fam, alg, n_max)["desvio"].mean()
+             for fam in ("uniforme", "agrupada") for alg in ("vmp_2opt", "agm_2opt")]
+    N["EscDoisMinInt"], N["EscDoisMaxInt"] = br(min(tetos), 0), br(max(tetos), 0)
     varr = eu[eu["algoritmo"] == "vmp_2opt"].groupby("n")["varreduras"].mean()
     N["EscVarredurasMenor"], N["EscVarredurasMaior"] = br(varr.iloc[0], 1), br(varr.iloc[-1], 1)
     mm = es[(es["tipo"] != "nao_metrica") & (es["algoritmo"] == "aproximacao_agm")]
@@ -1112,6 +1124,28 @@ def numeros():
                 > celula('uniforme', 'vizinho_mais_proximo', n)['desvio'].mean()
                 > celula('uniforme', 'vmp_2opt', n)['desvio'].mean() for n in sorted(eu['n'].unique()))
     anotar(f"  uniforme: AGM pior que VMP pior que VMP+2-opt em todos os tamanhos? {ordem}")
+    excecoes = []
+    for fam in sorted(set(es["tipo"])):
+        for n in sorted(es[es["tipo"] == fam]["n"].unique()):
+            d = {alg: celula(fam, alg, n)["desvio"].mean() for alg in ("vizinho_mais_proximo", "aproximacao_agm", "vmp_2opt")}
+            if not (d["aproximacao_agm"] > d["vizinho_mais_proximo"] and d["aproximacao_agm"] > d["vmp_2opt"]):
+                excecoes.append(f"{fam} n={n}")
+    anotar(f"  E3 (instancias grandes): celulas em que a 2-aproximacao NAO e a pior das tres: {excecoes or 'nenhuma'}")
+    excecoes = []
+    for fam in sorted(set(q["tipo"])):
+        for n in sorted(q[q["tipo"] == fam]["n"].unique()):
+            sub = q[(q["tipo"] == fam) & (q["n"] == n)]
+            m = {alg: (sub[alg] / sub["otimo"]).mean() for alg in ("vizinho_mais_proximo", "aproximacao_agm", "vmp_2opt")}
+            if not (m["aproximacao_agm"] > m["vizinho_mais_proximo"] and m["aproximacao_agm"] > m["vmp_2opt"]):
+                excecoes.append(f"{fam} n={n} (AGM {m['aproximacao_agm']:.5f} x VMP {m['vizinho_mais_proximo']:.5f})")
+    anotar(f"  E2 (ate 20 cidades): celulas em que a 2-aproximacao NAO e a pior das tres: {excecoes or 'nenhuma'}")
+    menor_bb = min(n for n in sorted(t_bb.index) if all(t_bb[k] < t_pd[k] and (k not in t_fb.index or t_bb[k] < t_fb[k])
+                                                        for k in t_bb.index if k >= n and k in t_pd.index))
+    anotar(f"  uniforme: o B&B tem a menor mediana de tempo a partir de n = {menor_bb}")
+    estados = {int(n): estados_pd(int(n)) for n in t_bb.index}
+    nos_med = bb[bb["tipo"] == "uniforme"].groupby("n")["nos"].median()
+    anotar("  uniforme: razao estados da PD / mediana de nos do B&B: " +
+           ", ".join(f"n={int(n)}: {estados[int(n)] / nos_med[n]:.1f}" for n in nos_med.index if int(n) in (6, 8, 10, 27)))
     anotar(f"  uniforme: todas as execucoes do B&B concluidas? {int((bb[bb['tipo'] == 'uniforme']['concluido'] == 0).sum()) == 0}")
     anotar(f"  nao metrica: todas as execucoes do B&B concluidas? {int((bb[bb['tipo'] == 'nao_metrica']['concluido'] == 0).sum()) == 0}")
     anotar()

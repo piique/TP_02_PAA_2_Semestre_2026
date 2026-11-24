@@ -21,9 +21,9 @@ imprevisibilidade) e entre heurísticas com e sem garantia teórica.
 \hline
 \textbf{Algoritmo} & \textbf{Tempo} & \textbf{Memória} & \textbf{Garantia} \\
 \hline
-Força bruta & $\Theta(n!)$ & $\Theta(n)$ & ótimo \\
+Força bruta & $\Theta((n-1)!)$ & $\Theta(n)$ & ótimo \\
 Programação dinâmica (Held--Karp) & $\Theta(n^2 2^n)$ & $\Theta(n\,2^n)$ & ótimo \\
-\textit{Branch-and-bound} & $O(n!)$ & $O(n)$ + \textit{cache} & ótimo \\
+\textit{Branch-and-bound} & $O(n \cdot n!)$ & $O(n^2)$ + \textit{cache} & ótimo \\
 \hline
 Vizinho mais próximo (VMP) & $\Theta(n^2)$ & $\Theta(n)$ & $O(\log n) \cdot \OPT$ \\
 2-aproximação pela AGM & $\Theta(n^2)$ & $\Theta(n)$ & $2 \cdot \OPT$ \\
@@ -79,7 +79,8 @@ rota de partida: \textbf{VMP+2-opt} e \textbf{AGM+2-opt}.
 estrutura de instância e devolvem a mesma estrutura de solução: a rota, seu
 custo e contadores de operações. Assim, qualquer algoritmo é conferido pela
 \textit{mesma} rotina e medido pelo \textit{mesmo} procedimento. Os contadores
-registram apenas trabalho que depende dos custos da instância --- rotas
+registram as operações que manipulam custos da instância, e não o controle
+dos laços --- rotas
 avaliadas na força bruta, estados e transições na programação dinâmica, nós,
 podas e árvores geradoras no \textit{branch-and-bound}, candidatos comparados
 nas heurísticas construtivas e trocas avaliadas e aplicadas no 2-opt. Ao
@@ -109,7 +110,7 @@ Agrupada & Pontos concentrados em $\max(3, \lfloor\sqrt{n}\rfloor)$
   aglomerados; distância euclidiana & Estrutura típica de dados reais: regiões
   densas separadas por vazios \\
 Grade & Reticulado regular $l \times c$ com rótulos embaralhados; distância
-  euclidiana & Ótimo conhecido analiticamente, para qualquer $n$ \\
+  euclidiana & Ótimo conhecido analiticamente, para qualquer $n$ par \\
 Não métrica & Custos inteiros independentes e uniformes em $[1, 10^6]$ &
   Violação da desigualdade triangular \\
 Capitais & As 27 capitais brasileiras; distância geodésica & Instância real \\
@@ -138,10 +139,10 @@ mantém as instâncias dentro da definição formal da Seção~\ref{sec:definica
 Com lado $10^6$, o erro relativo introduzido é desprezível.
 
 \paragraph{Grade.} Os $n = l \cdot c$ pontos de um reticulado com espaçamento
-$1000$ têm rota ótima de custo exatamente $1000\,n$: dois pontos distintos
-distam ao menos $1000$ e uma rota tem $n$ arestas, o que dá o limite inferior;
+$1.000$ têm rota ótima de custo exatamente $1.000\,n$: dois pontos distintos
+distam ao menos $1.000$ e uma rota tem $n$ arestas, o que dá o limite inferior;
 e um reticulado com $l, c \geq 2$ e $l \cdot c$ par admite um ciclo hamiltoniano
-formado apenas por arestas unitárias, o que dá o limite superior. Os rótulos
+formado apenas por arestas de comprimento $1.000$, o que dá o limite superior. Os rótulos
 são embaralhados para que a ordem dos vértices não revele a solução. Essa
 família permite medir o desvio \textit{real} das heurísticas em tamanhos
 inalcançáveis pelos algoritmos exatos.
@@ -183,9 +184,11 @@ de custos, métrica ou não.
 Seção~\ref{sec:algoritmos}. É barato, mas frouxo.
 
 \paragraph{1-árvores com relaxação lagrangiana.} Uma \textbf{1-árvore} é uma
-árvore geradora dos vértices $1, \ldots, n-1$ acrescida das duas arestas mais
-baratas incidentes ao vértice 0. Toda rota é uma 1-árvore em que todos os
-vértices têm grau 2; logo, a 1-árvore de custo mínimo custa no máximo $\OPT$.
+árvore geradora dos vértices $1, \ldots, n-1$ acrescida de duas arestas
+incidentes ao vértice 0. Toda rota é uma 1-árvore em que todos os vértices têm
+grau 2; logo, a 1-árvore de custo mínimo --- uma árvore geradora mínima de
+$\{1, \ldots, n-1\}$ mais as duas arestas mais baratas incidentes ao vértice 0
+--- custa no máximo $\OPT$.
 \cite{held1970,held1971} observaram que, somando um ``preço'' $\pi_v$ ao custo
 de toda aresta incidente a $v$, o custo de \textit{qualquer} rota aumenta em
 exatamente $2\sum_v \pi_v$, de modo que a ordem entre as rotas não muda, mas a
@@ -200,9 +203,11 @@ subgradiente: sobem nos vértices de grau maior que 2 e descem nos de grau 1,
 empurrando a 1-árvore na direção de uma rota. Quando a 1-árvore mínima
 \textit{é} uma rota, o limite coincide com o ótimo e o prova.
 
-A implementação usa o passo de Polyak, reduzido à metade sempre que o limite
-deixa de melhorar por um número fixo de iterações, e executa de 600 a 3.000
-iterações conforme $n$, cada uma ao custo de uma árvore geradora
+A implementação usa o passo de Polyak, com a direção suavizada pelo
+subgradiente da iteração anterior e o passo reduzido à metade sempre que o
+limite deixa de melhorar por um número fixo de iterações. O número de
+iterações é limitado a 1.000 nas instâncias pequenas e, nas grandes, a um
+valor entre 600 e 3.000, conforme $n$; cada iteração custa uma árvore geradora
 ($\Theta(n^2)$). Um cuidado garante a validade do resultado: as iterações usam
 ponto flutuante, mas o valor \textit{devolvido} é recalculado em aritmética
 inteira com os preços arredondados. Como~(\ref{eq:lagrange}) vale para
@@ -230,7 +235,8 @@ E1 & Até onde vão os algoritmos exatos? & força bruta: 4 a \FBnMax; Held--Kar
 E2 & Quão longe do ótimo ficam as heurísticas? & 6, 8, \ldots, 20, em quatro
   famílias & 50 (1.600 no total) \\
 E3 & Como tempo e qualidade evoluem com $n$? & 20 a 2.000 (grade: 36 a 1.936),
-  em quatro famílias & 20 ($n \leq 200$), 10, 5 e 3 ($n \approx 2.000$) \\
+  em quatro famílias & 20 ($n \leq 200$), 10 ($n \leq 500$), 5 ($n \leq 1.000$)
+  e 3 (acima) \\
 E4 & E em uma instância real? & 27 capitais & 1 \\
 \hline
 \end{tabular}
@@ -239,13 +245,16 @@ E4 & E em uma instância real? & 27 capitais & 1 \\
 \paragraph{Escolha dos tamanhos.} Os tamanhos de E1 são os maiores que cada
 algoritmo comporta sem que a bateria completa deixe de executar em poucos
 minutos. A força bruta para em $n = \FBnMax$ ($12! \approx 4{,}8 \times 10^8$
-rotas, alguns segundos por execução). A programação dinâmica para em
-$n = \PDnMax$, cuja tabela ocupa \PDmemMax; a de $n = 25$ já exigiria
-1,5~GiB. Para o \textit{branch-and-bound}, cujo trabalho depende da instância,
-os limites de cada família foram fixados a partir de execuções exploratórias
-do número de nós, e adotou-se um teto de $2 \times 10^8$ nós por execução
-(alguns segundos); as execuções que o atingem são registradas como não
-concluídas, e não descartadas. Na força bruta e na programação dinâmica, cujo
+rotas, alguns segundos por execução). Na programação dinâmica adotou-se o
+teto de $n = \PDnMax$, cuja tabela ocupa \PDmemMax, para que a bateria possa
+ser reproduzida em máquinas comuns e em contêineres; a tabela de $n = 25$ já
+exigiria 1,5~GiB, e a máquina de teste, com 62~GiB de memória, chegaria no
+máximo a $n = 30$. Para o \textit{branch-and-bound}, cujo trabalho depende da
+instância, os limites de cada família foram fixados a partir de execuções
+exploratórias do número de nós (na família Uniforme, 27 foi o maior tamanho
+explorado, e nele as dez instâncias concluem), e adotou-se um teto de
+$2 \times 10^8$ nós por execução (alguns segundos); as execuções que o atingem
+são registradas como não concluídas, e não descartadas. Na força bruta e na programação dinâmica, cujo
 trabalho não depende dos dados, usam-se três instâncias por tamanho, e apenas
 uma nos tamanhos em que cada execução leva mais de um décimo de segundo.
 
@@ -289,14 +298,17 @@ adotados.
         completa de uma instância, de modo que nem a mediana nem o mínimo das
         repetições corrigem o efeito, e nenhuma verificação de corretude o
         acusa. Por isso, cada rodada de medição é cercada por uma carga de
-        calibração fixa (um 2-opt sobre 200 pontos, de cerca de 0,2~ms). Se a
+        calibração fixa (o menor de cinco tempos de um 2-opt sobre 200 pontos,
+        cerca de 0,2~ms). Se a
         calibração demora mais que 5\% acima do menor tempo já observado, a
         rodada é descartada; o programa espera a máquina voltar ao normal e
         repete a rodada. O tempo de calibração de cada medida é gravado junto
         do resultado, o que permite conferir que toda a bateria foi medida na
         mesma condição: na execução relatada, \GuardaDescartes{} rodadas foram
-        descartadas, e a calibração das medidas aceitas variou no máximo
-        \GuardaVariacao\%.
+        descartadas, e a calibração das medidas aceitas ficou no máximo
+        \GuardaVariacao\% acima do menor valor de toda a bateria (o limiar de
+        5\% é aplicado em relação ao menor valor observado até o momento de
+        cada medida).
 \end{enumerate}
 
 \subsection{Verificação de corretude}
@@ -307,13 +319,14 @@ apenas reporta um tempo excelente. Por isso, antes de qualquer medição, uma
 bateria de validação executa mais de 6.500 verificações, entre as quais:
 
 \begin{itemize}
-  \item os três algoritmos exatos devolvem o \textbf{mesmo custo} em centenas
-        de instâncias de 4 a 16 cidades, das três famílias aleatórias;
+  \item os algoritmos exatos devolvem o \textbf{mesmo custo} em centenas de
+        instâncias das três famílias aleatórias (Held--Karp e
+        \textit{branch-and-bound} de 4 a 16 cidades; força bruta até 11);
   \item os contadores da força bruta e da programação dinâmica coincidem
         \textbf{exatamente} com as fórmulas fechadas $(n-1)!$ e
         $(n-1)(n-2)\,2^{n-3} + (n-1)$;
-  \item na família Grade, os algoritmos exatos e o limite de 1-árvore
-        reproduzem o ótimo analítico $1000\,n$;
+  \item na família Grade, Held--Karp, \textit{branch-and-bound} e o limite de
+        1-árvore reproduzem o ótimo analítico $1.000\,n$;
   \item nenhuma heurística fica abaixo do ótimo, nenhum limite inferior fica
         acima dele, e a 2-aproximação nunca excede $2\,c(\AGM)$ em instâncias
         métricas;
@@ -330,12 +343,15 @@ de concordar; qualquer divergência interrompe o programa.
 
 \subsection{Ambiente e reprodutibilidade}
 
-Os experimentos foram executados em um processador \AmbProcessador, sob
-\AmbSistema, com o compilador \texttt{g++}~\AmbCompilador{} e as opções
+Os experimentos foram executados em um processador \AmbProcessador, com
+62~GiB de memória, sob \AmbSistema, com o compilador \texttt{g++}~\AmbCompilador{} e as opções
 \texttt{\AmbFlags}, sem diretivas específicas de arquitetura. Esses dados são
 gravados pelo próprio programa junto dos resultados. O código, os arquivos de
 resultados e os \textit{scripts} que geram todas as figuras e tabelas deste
 relatório estão em \url{https://github.com/piique/TP_02_PAA_2_Semestre_2026};
 a bateria completa executa em cerca de oito minutos com o comando
-\texttt{make tudo}. Nenhum valor experimental deste texto foi digitado
-manualmente: tabelas e números são gerados a partir dos arquivos de resultados.
+\texttt{make tudo}. Com exceção das medições pontuais da
+Seção~\ref{sec:desvios} e do fator de interferência citado na
+Seção~\ref{sec:medicao}, cujos comandos estão documentados no repositório,
+nenhum valor experimental deste texto foi digitado manualmente: tabelas e
+números são gerados a partir dos arquivos de resultados.

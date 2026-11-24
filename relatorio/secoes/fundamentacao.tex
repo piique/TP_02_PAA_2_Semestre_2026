@@ -41,7 +41,8 @@ ou seja, ir direto nunca é mais caro que fazer um desvio. No TSP
 \textbf{euclidiano}, os vértices são pontos do plano e o custo é a distância
 entre eles; todo TSP euclidiano é métrico. Como se verá, a
 desigualdade~(\ref{eq:triangular}) não torna o problema fácil, mas é a
-fronteira entre poder e não poder aproximar a solução ótima com garantia.
+hipótese em que se apoiam os algoritmos que aproximam a solução ótima com
+garantia.
 
 \subsection{Importância e aplicações}
 \label{sec:aplicacoes}
@@ -109,7 +110,9 @@ imediato, ao passo que não se conhece certificado curto para a resposta
 \paragraph{(ii) O \prob{TSP} é NP-difícil.} A demonstração clássica reduz o
 problema do \prob{Ciclo Hamiltoniano} --- dado um grafo \textit{qualquer} $G$,
 decidir se ele possui um ciclo que passa exatamente uma vez por cada vértice
---- ao \prob{TSP} \cite{karp1972,garey1979,cormen2022}. Dado um grafo
+--- ao \prob{TSP}. A NP-completude do \prob{Ciclo Hamiltoniano} foi
+estabelecida por \cite{karp1972}; a redução ao \prob{TSP} é a apresentada, por
+exemplo, por \cite{garey1979} e \cite{cormen2022}. Dado um grafo
 $G = (V, E)$, constrói-se a instância $(G', c, k)$ em que $G'$ é o grafo
 completo sobre o mesmo conjunto $V$ de vértices,
 \begin{equation}
@@ -197,18 +200,25 @@ experimentos deste trabalho.
 responde à versão de decisão comparando $\OPT$ com $k$; logo, \prob{TSP-Opt} é
 pelo menos tão difícil quanto \prob{TSP}. A recíproca também vale: com um
 algoritmo para a versão de decisão, uma busca binária sobre $k$ determina
-$\OPT$ com um número polinomial de chamadas. A menos que $\Pclass = \NP$, não
-existe algoritmo polinomial para nenhuma das duas.
+$\OPT$ com um número polinomial de chamadas, e a própria rota é recuperada com
+mais $O(n^2)$ chamadas: encarece-se uma aresta de cada vez e pergunta-se se
+ainda existe rota de custo $\OPT$. A menos que $\Pclass = \NP$, não existe
+algoritmo polinomial para nenhuma das duas.
 
 \textit{A desigualdade triangular não torna o problema fácil.} Trocando os
 custos 0 e 1 de~(\ref{eq:reducao}) por 1 e 2 e fazendo $k = n$, a mesma
 demonstração continua válida, e custos em $\{1, 2\}$ satisfazem a desigualdade
-triangular, pois $2 \leq 1 + 1$. O TSP métrico é, portanto, NP-completo; o
-mesmo vale para o euclidiano \cite{papadimitriou1977}.
+triangular, pois $2 \leq 1 + 1$. O TSP métrico é, portanto, NP-completo. O
+euclidiano é NP-difícil \cite{papadimitriou1977} e, quando as distâncias são
+arredondadas para inteiros, como neste trabalho, NP-completo; com distâncias
+reais exatas, não se sabe sequer se ele pertence a \NP{}, pois não se conhece
+método polinomial para comparar uma soma de raízes quadradas com um inteiro
+\cite{garey1979}.
 
 \textit{Sem a desigualdade triangular, nem aproximar é possível.} Sejam
 $\rho \geq 1$ uma constante e a redução~(\ref{eq:reducao}) com custos 1 para as
-arestas de $G$ e $\rho n + 1$ para as demais. Se $G$ tem ciclo hamiltoniano,
+arestas de $G$ e $\lceil \rho n \rceil + 1$ para as demais. Se $G$ tem ciclo
+hamiltoniano,
 $\OPT = n$; caso contrário, toda rota usa ao menos uma aresta cara e custa mais
 que $\rho n$. Um algoritmo polinomial que garantisse rotas de custo no máximo
 $\rho \cdot \OPT$ distinguiria os dois casos e decidiria o \prob{Ciclo
@@ -236,8 +246,9 @@ $S \subseteq V \setminus \{0\}$ e termina em $j \in S$, tem-se
   \qquad |S| \geq 2, \label{eq:heldkarp} \\
   \OPT &= \min_{j \neq 0} \bigl[\, C(V \setminus \{0\}, j) + c(j, 0) \,\bigr]. \nonumber
 \end{align}
-São $(n-1)\,2^{n-2}$ estados e $(n-1)(n-2)\,2^{n-3}$ avaliações do mínimo, ou
-seja, tempo $\Theta(n^2 2^n)$ e memória $\Theta(n\,2^n)$. O ganho sobre a
+São $(n-1)\,2^{n-2}$ estados e $(n-1)(n-2)\,2^{n-3}$ transições (os termos
+comparados nos mínimos), ou seja, tempo $\Theta(n^2 2^n)$ e memória
+$\Theta(n\,2^n)$. O ganho sobre a
 enumeração é enorme --- de fatorial para exponencial ---, mas é pago em
 memória. Passados mais de sessenta anos, esse continua sendo, até onde
 sabemos, o melhor limite de tempo de pior caso conhecido para o TSP com custos
@@ -259,7 +270,7 @@ programa linear inteiro e acrescenta, sob demanda, desigualdades válidas que
 cortam soluções fracionárias, em uma linha que vai de \cite{dantzig1954} a
 \cite{padberg1991} e ao resolvedor Concorde \cite{applegate2006}, com o qual
 foi provada a otimalidade de uma rota por 85.900 pontos \cite{applegate2009}.
-Trata-se, porém, de dezenas de milhares de linhas de código e, naquele caso, de
+Trata-se, porém, de mais de cem mil linhas de código e, naquele caso, de
 um tempo de processamento acumulado da ordem de cem anos; o pior caso
 permanece exponencial.
 
@@ -267,8 +278,8 @@ permanece exponencial.
 
 Um algoritmo é $\rho$-aproximado se executa em tempo polinomial e devolve, para
 \textit{toda} instância, uma rota de custo no máximo $\rho \cdot \OPT$. Pela
-Seção~\ref{sec:npcompleto}, tais algoritmos só podem existir para o caso
-métrico.
+Seção~\ref{sec:npcompleto}, não existe algoritmo assim, com $\rho$ constante,
+para o TSP geral; os resultados a seguir supõem a desigualdade triangular.
 
 \paragraph{Árvore geradora mínima (2-aproximação).} O algoritmo constrói uma
 AGM, percorre-a em pré-ordem e devolve os vértices na ordem da primeira visita
@@ -287,7 +298,8 @@ garantia deixa de existir.
 duplicação das arestas por um emparelhamento perfeito de custo mínimo entre os
 vértices de grau ímpar da árvore, obtendo razão $3/2$ em tempo $O(n^3)$. Esse
 foi o melhor fator conhecido por 45 anos, até que \cite{karlin2021} o
-reduziram para $3/2 - \varepsilon$, com $\varepsilon > 10^{-36}$. No sentido
+reduziram para $3/2 - \varepsilon$, com $\varepsilon > 10^{-36}$, por meio de
+um algoritmo aleatorizado cuja garantia vale em valor esperado. No sentido
 oposto, é NP-difícil aproximar o TSP métrico com razão melhor que $123/122$
 \cite{karpinski2015}. Para o caso euclidiano, \cite{arora1998} mostrou que
 existe um esquema de aproximação polinomial: para qualquer
@@ -314,8 +326,8 @@ possível, o que equivale a inverter um trecho da rota; repete-se enquanto
 alguma troca reduzir o custo. No plano, toda troca que desfaz um cruzamento de
 arestas é uma melhoria, de modo que uma rota 2-ótima não tem cruzamentos. O
 método de \cite{lin1973} generaliza a ideia para trocas de profundidade
-variável e, na implementação de \cite{helsgaun2000}, obtém rotas a cerca de
-1\% do ótimo em instâncias com dezenas de milhares de cidades. O estudo
+variável; a implementação de \cite{helsgaun2000} encontrou rotas ótimas para
+todas as instâncias de ótimo conhecido a que o autor teve acesso. O estudo
 experimental de referência \cite{johnson1997} relata, para pontos uniformes no
 plano, desvios da ordem de 25\% para o vizinho mais próximo e de 5\% para o
 2-opt em relação ao limite de Held--Karp. Do ponto de vista teórico, o 2-opt

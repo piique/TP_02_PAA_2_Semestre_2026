@@ -29,9 +29,10 @@ struct LimiteInferior {
 /**
  * Limite de Held e Karp (1970, 1971) por 1-arvores com relaxacao lagrangiana.
  *
- * Uma 1-arvore e uma arvore geradora dos vertices 1..n-1 mais as duas arestas
- * mais baratas incidentes ao vertice 0. Toda rota e uma 1-arvore (em que todo
- * vertice tem grau 2), logo a 1-arvore minima custa no maximo o otimo. Somando
+ * Uma 1-arvore e uma arvore geradora dos vertices 1..n-1 mais duas arestas
+ * incidentes ao vertice 0. Toda rota e uma 1-arvore (em que todo vertice tem
+ * grau 2), logo a 1-arvore MINIMA - arvore geradora minima de 1..n-1 mais as
+ * duas arestas mais baratas incidentes ao vertice 0 - custa no maximo o otimo. Somando
  * um "preco" pi[i] ao custo de toda aresta incidente a i, o custo de qualquer
  * rota sobe exatamente 2*soma(pi); portanto, para QUALQUER vetor pi,
  *

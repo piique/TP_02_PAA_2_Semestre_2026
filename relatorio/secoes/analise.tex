@@ -15,14 +15,16 @@ mais rápido resolveria, no mesmo tempo, apenas duas cidades a mais.
 O muro da \textbf{programação dinâmica} é de \textit{memória}. Em tempo, ela
 iria longe: 30 cidades custariam \ExtPDtrinta. O que a detém é a tabela, que
 dobra a cada cidade e passaria de \PDmemMax{} em $n = \PDnMax$ para
-\ExtPDmemTrinta{} em $n = 30$. A recorrência~(\ref{eq:heldkarp}) troca o
+\ExtPDmemTrinta{} em $n = 30$, praticamente toda a memória da máquina de
+teste. A recorrência~(\ref{eq:heldkarp}) troca o
 fatorial por uma exponencial justamente por memorizar um valor para cada par
 (conjunto, último vértice); a memória é o preço da economia de tempo, e,
 quando a memória acaba, não adianta esperar.
 
 O \textbf{\textit{branch-and-bound}} não tem um muro em $n$: tem um muro na
-\textit{estrutura da instância}. É o único que resolve as 27 capitais, e em
-\CapTempoBB; mas não conclui uma instância agrupada de \BBagrPrimeiroN{}
+\textit{estrutura da instância}. Foi o único executado sobre as 27 capitais,
+que resolveu em \CapTempoBB; mas não conclui uma instância agrupada de
+\BBagrPrimeiroN{}
 cidades dentro do teto de nós, e, entre instâncias uniformes de mesmo tamanho,
 seu trabalho varia \BBrazaoNos{} vezes. Não há como saber, antes de executá-lo,
 em qual dos dois regimes uma instância cairá. A programação dinâmica é o
@@ -53,18 +55,24 @@ e esta vale, em média, apenas \LimAGMagrupadaPct\% do ótimo na família Agrupa
 contra \LimAGMuniformePct\% na Uniforme. A razão é geométrica: para ligar dois
 aglomerados distantes, a árvore usa \textit{uma} aresta longa, ao passo que
 uma rota precisa entrar e sair de cada aglomerado e paga, por isso, ao menos
-duas. O limite subestima sistematicamente o termo que domina o custo. Ao mesmo
-tempo, as ordens de visita \textit{dentro} de um aglomerado alteram o custo
-total muito pouco --- menos que a folga do limite ---, de modo que nenhuma
-delas pode ser descartada, e a busca aproxima-se da enumeração.
+duas. A folga do limite, sozinha, não explica o resultado: na família Não
+métrica a árvore vale ainda menos (\LimAGMnaometricaPct\% do ótimo), e ali
+todas as execuções concluem. O que distingue as instâncias agrupadas é a
+combinação dessa folga com o fato de que as ordens de visita \textit{dentro}
+de um aglomerado alteram o custo total muito pouco --- menos que a folga ---,
+de modo que nenhuma delas pode ser descartada, e a busca aproxima-se da
+enumeração. Com custos aleatórios, ao contrário, uma escolha ruim encarece o
+caminho parcial mais do que a folga, e a poda ocorre cedo. Essa explicação é
+compatível com os dados, mas não foi testada isoladamente.
 
 Que a dificuldade está no limite, e não nas instâncias, mostra-o a outra
 coluna da Tabela~\ref{tab:limites}: nas mesmas instâncias agrupadas, o limite
 de 1-árvore fica, em média, a \LimUmaFolgaAgrupada\% do ótimo e coincide com
 ele em \LimUmaJustoAgrupada\% dos casos. Nas 27 capitais, ele \textit{é} o
 ótimo. Um \textit{branch-and-bound} que podasse com esse limite, em vez
-de~(\ref{eq:limitebb}), teria quase nada a explorar --- e foi exatamente esse o
-passo dado por \cite{held1970,held1971}. A história dos algoritmos exatos para
+de~(\ref{eq:limitebb}), deveria ter muito menos a explorar --- hipótese que não
+testamos, mas que corresponde exatamente ao passo dado por
+\cite{held1970,held1971}. A história dos algoritmos exatos para
 o TSP é, em boa medida, a história de limites inferiores cada vez mais justos
 \cite{applegate2006}.
 
@@ -73,8 +81,11 @@ o TSP é, em boa medida, a história de limites inferiores cada vez mais justos
 \label{sec:analise-garantia}
 
 Das três heurísticas, apenas a 2-aproximação tem garantia constante. Ela foi,
-porém, a \textit{pior} em qualidade média em todas as famílias e em todos os
-tamanhos: em $n = \EscNmax$ na família Uniforme, até \EscAGMuni\% acima do
+porém, a \textit{pior} em qualidade média em todas as famílias: nas instâncias
+grandes, em todos os tamanhos; nas de até 20 cidades, em todos exceto dois da
+família Agrupada ($n = 6$ e $n = 10$), em que praticamente empata com o
+vizinho mais próximo. Em $n = \EscNmax$ na família Uniforme, fica até
+\EscAGMuni\% acima do
 ótimo, contra \EscVMPuni\% do vizinho mais próximo, cuja garantia cresce com
 $\log n$, e \EscVMPdoisuni\% do 2-opt, que não tem garantia alguma. Na família
 Grade, em que o desvio é exato, a ordem é a mesma: \EscAGMgrade\%,
@@ -82,8 +93,8 @@ Grade, em que o desvio é exato, a ordem é a mesma: \EscAGMgrade\%,
 
 Não há contradição. A garantia~(\ref{eq:doisaprox}) é uma afirmação sobre o
 \textit{pior caso}: vale para toda instância métrica, inclusive as construídas
-para enganar o algoritmo, e é obtida por uma cadeia de duas desigualdades,
-ambas folgadas na prática. A qualidade média é uma afirmação sobre instâncias
+para enganar o algoritmo, e é obtida por uma cadeia de duas desigualdades que
+raramente são justas ao mesmo tempo. A qualidade média é uma afirmação sobre instâncias
 típicas, e nela pesa o \textit{modo} como a rota é construída: o percurso em
 pré-ordem, ao terminar um ramo da árvore, salta para o início de outro, e esses
 saltos produzem as arestas longas e os cruzamentos visíveis na
@@ -181,7 +192,9 @@ desvios). O código gerado explica a contagem: o compilador expande a recursão
 em linha, em blocos de oito níveis, e só a entrada de cada bloco é uma chamada
 de função completa. A fração dos nós que são entradas de bloco é de 37\% em
 $n = 10$, 18\% em $n = 11$, 6\% em $n = 12$ e 1,5\% em $n = 13$, o que
-reproduz a forma do pico. Trata-se de um efeito do compilador, e não do
+reproduz a forma do pico (até $n = 9$ não há entradas de bloco custosas: as
+chamadas feitas no nono nível são folhas, que retornam antes de montar o
+quadro de pilha). Trata-se de um efeito do compilador, e não do
 algoritmo nem do processador.
 
 Nos dois casos, foi a existência de uma métrica determinística ao lado do
@@ -215,11 +228,13 @@ Held--Karp & Ótimo garantido; tempo e memória conhecidos antes da execução;
   pouca memória; aproveita uma boa rota inicial & Tempo imprevisível; depende
   da qualidade do limite inferior; pior caso fatorial \\
 \hline
-Vizinho mais próximo & O mais rápido; simples; cerca de 25\% acima do ótimo &
+Vizinho mais próximo & O mais rápido; simples; até \EscVMPuniInt\% acima do
+  ótimo na família Uniforme &
   Sem garantia constante; deixa arestas longas para o final \\
 2-aproximação (AGM) & Única com garantia constante, válida sem conhecer o
   ótimo & Pior qualidade média; a garantia exige desigualdade triangular \\
-2-opt & Melhor qualidade (5\% a 10\% acima do ótimo no caso euclidiano);
+2-opt & Melhor qualidade (\EscVMPdoisgrade\% acima do ótimo na Grade; tetos
+  de \EscDoisMinInt\% a \EscDoisMaxInt\% nas famílias Uniforme e Agrupada);
   melhora qualquer rota inicial & Sem garantia; para em ótimo local; uma ordem
   de grandeza mais lento que as construtivas \\
 \hline
@@ -230,8 +245,8 @@ A escolha depende do que se pode pagar. Até cerca de 20 cidades, a programaçã
 dinâmica entrega o ótimo com custo previsível. Entre 20 e 30, o
 \textit{branch-and-bound} pode entregá-lo, sem promessa de prazo. Além disso,
 ou quando o prazo importa, uma heurística construtiva seguida de 2-opt fornece,
-em milissegundos, uma rota a poucos pontos percentuais do ótimo --- e um limite
-inferior permite dizer a quantos.
+em milissegundos, uma rota a no máximo \EscDoisMaxInt\% do ótimo nas famílias
+métricas avaliadas --- e um limite inferior permite dizer a quantos.
 
 \FloatBarrier
 \subsection{Ameaças à validade}

@@ -31,18 +31,19 @@ Valores da execução registrada em `resultados/` (AMD Ryzen 7 5800X3D, g++ 15.3
 
 - **Cada algoritmo exato esbarra em um limite de natureza diferente.** A força
   bruta para em 13 cidades por *tempo* (4 s; 20 cidades levariam 32 anos). A
-  programação dinâmica para em 24 por *memória* (736 MiB; 30 cidades custariam
-  3 minutos, mas 58 GiB). O *branch-and-bound* chega a 27 cidades, mas seu
+  programação dinâmica é limitada pela *memória*: foi executada até 24 cidades
+  (736 MiB), e 30 cidades custariam 3 minutos, mas 58 GiB. O *branch-and-bound*
+  chega a 27 cidades, mas seu
   trabalho varia mais de 6.000 vezes entre instâncias do mesmo tamanho, e ele não
   conclui uma instância agrupada de 14 cidades dentro do teto de nós.
 - **Os contadores coincidem exatamente com as fórmulas fechadas**: `(n−1)!` rotas
   na força bruta e `(n−1)(n−2)·2ⁿ⁻³ + (n−1)` transições na programação dinâmica,
   em todas as execuções.
-- **As heurísticas resolvem 2.000 cidades em milissegundos**, a no máximo 27%
-  (VMP), 40% (AGM) e 9% (VMP+2-opt) do ótimo — valores *certificados* por um
-  limite inferior, sem que o ótimo seja conhecido.
+- **As heurísticas resolvem 2.000 cidades em milissegundos**: na família
+  Uniforme, a no máximo 27% (VMP), 40% (AGM) e 9% (VMP+2-opt) do ótimo — valores
+  *certificados* por um limite inferior, sem que o ótimo seja conhecido.
 - **Garantia teórica não é qualidade média.** A 2-aproximação é a única com
-  garantia constante e foi a pior em qualidade média em todas as famílias.
+  garantia constante e teve a pior qualidade média nas quatro famílias.
 - **Quando a hipótese cai, a garantia cai junto.** Sem a desigualdade triangular,
   a rota da 2-aproximação chega a 198 vezes o limite inferior, e a razão dobra a
   cada vez que `n` dobra.

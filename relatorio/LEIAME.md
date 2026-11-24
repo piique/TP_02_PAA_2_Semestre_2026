@@ -15,7 +15,7 @@ Referencias.bib          referências (estilo sbc.bst)
 sbc-template.sty, sbc.bst  modelo oficial da SBC, sem alterações
 imagem/                  figuras geradas por scripts/graficos.py
 tabelas/                 tabelas e numeros.tex, gerados por scripts/graficos.py
-codigo/                  cópia de src/exatos.cpp e src/heuristicas.cpp (anexo)
+codigo/                  cópia de src/{exatos,heuristicas,limites}.cpp (anexo)
 ```
 
 Os arquivos de `imagem/`, `tabelas/` e `codigo/` são **gerados**: não os edite à

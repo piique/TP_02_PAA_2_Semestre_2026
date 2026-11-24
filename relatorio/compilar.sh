@@ -10,7 +10,7 @@ DOC=Projeto
 
 if [ -d ../src ]; then
     mkdir -p codigo
-    cp ../src/exatos.cpp ../src/heuristicas.cpp codigo/
+    cp ../src/exatos.cpp ../src/heuristicas.cpp ../src/limites.cpp codigo/
 fi
 
 rodar_latex() {
@@ -26,7 +26,9 @@ bibtex "$DOC" > /dev/null || { echo "ERRO no bibtex:" >&2; cat "$DOC".blg >&2; e
 rodar_latex
 rodar_latex
 
-echo "OK: $(pwd)/$DOC.pdf ($(grep -c 'Page' <(pdfinfo "$DOC".pdf 2>/dev/null) >/dev/null && pdfinfo "$DOC".pdf | awk '/^Pages/{print $2}' || echo '?') paginas)"
+# Numero de paginas, se o pdfinfo (poppler-utils) estiver instalado.
+paginas=$( (pdfinfo "$DOC".pdf 2>/dev/null || true) | awk '/^Pages/{print $2}')
+echo "OK: $(pwd)/$DOC.pdf (${paginas:-?} paginas)"
 if grep -qE "Citation .* undefined|Reference .* undefined|There were undefined" "$DOC".log; then
     echo "AVISO: ha citacoes ou referencias nao resolvidas:"
     grep -E "Citation .* undefined|Reference .* undefined" "$DOC".log | sort -u
