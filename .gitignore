@@ -1,0 +1,37 @@
+# Objetos, bibliotecas e executaveis
+*.o
+*.obj
+*.a
+*.so
+*.exe
+*.out
+*.app
+
+# Binarios e saidas do projeto
+bin/
+build/
+relatorio-overleaf.zip
+
+# Clone de trabalho do Overleaf (scripts/overleaf_push)
+.overleaf-work/
+
+# Temporarios
+*.tmp
+*.log
+*.bak
+*.swp
+
+# Cache do Python
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# Material da disciplina (enunciado em PDF e transcricao de aula) - local
+material/
+
+# Especificacao do trabalho (local)
+ESPECIFICACAO.md
+
+# Instrucoes locais para agentes (local)
+AGENTS.md
+CLAUDE.md
