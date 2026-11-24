@@ -9,7 +9,7 @@ OBJETOS   = $(FONTES:$(SRCDIR)/%.cpp=$(BINDIR)/%.o)
 CABECALHOS = $(wildcard $(SRCDIR)/*.hpp)
 PYTHON   ?= python3
 
-.PHONY: all validar exatos qualidade escala capitais tudo graficos relatorio overleaf-zip limpar \
+.PHONY: all validar exatos qualidade escala capitais exemplos tudo graficos relatorio overleaf-zip limpar \
         docker-build docker-tudo docker-validar docker-exatos docker-qualidade \
         docker-escala docker-capitais docker-graficos docker-relatorio \
         docker-overleaf docker-up
@@ -48,6 +48,10 @@ escala: $(ALVO) resultados
 # Instancia real: as 27 capitais brasileiras.
 capitais: $(ALVO) resultados
 	./$(ALVO) capitais
+
+# Instancias de exemplo usadas nas figuras explicativas do relatorio.
+exemplos: $(ALVO) resultados
+	./$(ALVO) exemplos
 
 tudo: $(ALVO) resultados
 	./$(ALVO) tudo

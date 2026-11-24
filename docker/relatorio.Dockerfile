@@ -5,11 +5,12 @@ FROM debian:bookworm-slim
 # Pacotes usados por relatorio/Projeto.tex: sbc-template (sty/bst locais no repo),
 # geometry, caption, titlesec, etoolbox, times, babel (brazil), inputenc, fontenc,
 # amsmath/amssymb, graphicx, booktabs, multirow, float, placeins, listings,
-# xcolor, url, hyperref.
+# tikz (texlive-pictures), url.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         texlive-latex-base \
         texlive-latex-recommended \
         texlive-latex-extra \
+        texlive-pictures \
         texlive-fonts-recommended \
         texlive-lang-portuguese \
     && rm -rf /var/lib/apt/lists/*

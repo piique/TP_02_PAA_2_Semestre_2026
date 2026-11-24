@@ -1,0 +1,258 @@
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Algoritmos exatos}
+\label{sec:res-exatos}
+
+A Tabela~\ref{tab:exatos} e a Figura~\ref{fig:muro} apresentam o tempo e a
+memória dos três algoritmos exatos na família Uniforme.
+
+\begin{table}[ht]
+\centering
+\caption{Algoritmos exatos na família Uniforme: tempo mediano e trabalho
+  executado. No \textit{branch-and-bound}, mediana de 10 instâncias.}
+\label{tab:exatos}
+\fontetabela
+\input{tabelas/exatos}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{imagem/muro_exponencial.png}
+\caption{Tempo e memória dos algoritmos exatos em função de $n$ (família
+  Uniforme). As linhas pontilhadas extrapolam as medições multiplicando o tempo
+  por operação, medido no maior $n$, pela contagem exata de operações.}
+\label{fig:muro}
+\end{figure}
+
+A \textbf{força bruta} resolve $n = 10$ em \FBtempoDez{} e $n = \FBnMax$ em
+\FBtempoMax: três cidades a mais multiplicam o tempo por mais de mil. Cada
+cidade adicional multiplica o trabalho por $n - 1$; de $n = 12$ para $n = 13$,
+a razão medida entre os tempos foi \FBrazaoUltima, contra 12 da teoria.
+
+A \textbf{programação dinâmica} resolve $n = \FBnMax$ em \PDtempoTreze{} ---
+\GanhoPDFB{} vezes mais rápido que a força bruta --- e chega a $n = \PDnMax$ em
+\PDtempoMax. Cada cidade adicional pouco mais que dobra o tempo (razão medida
+de \PDrazaoUltima{} entre $n = 23$ e $n = 24$). O que cresce no mesmo ritmo é a
+tabela: \PDmemMax{} em $n = \PDnMax$.
+
+O \textbf{\textit{branch-and-bound}} tem a menor mediana em quase toda a
+faixa e é o único a chegar a $n = \BBnMax$, com mediana de \BBtempoMediana. A
+mediana, porém, descreve mal o algoritmo. Nas dez instâncias de $n = \BBnMax$, o tempo foi de \BBtempoMin{} a
+\BBtempoPior, e o número de nós da árvore de busca, de \BBnosMin{} a
+\BBnosMax{} --- uma variação de \BBrazaoNos{} vezes entre instâncias do
+\textit{mesmo} tamanho, geradas pelo \textit{mesmo} processo.
+
+\paragraph{Contadores e fórmulas fechadas.} Em todas as execuções, o número de
+rotas avaliadas pela força bruta e o número de transições da programação
+dinâmica coincidiram \textit{exatamente} com as fórmulas $(n-1)!$ e
+$(n-1)(n-2)\,2^{n-3} + (n-1)$ (Figura~\ref{fig:contadores}, à esquerda). O
+tempo por operação é aproximadamente constante: entre \FBnsMin{} e
+\FBnsMax~ns por nó na força bruta e entre \PDnsMin{} e \PDnsMax~ns por
+transição na programação dinâmica (Figura~\ref{fig:contadores}, à direita).
+Os dois desvios visíveis nessa figura --- o pico da força bruta em
+$n = 10$ e o degrau da programação dinâmica em $n = 20$ --- são examinados na
+Seção~\ref{sec:desvios}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{imagem/contadores_exatos.png}
+\caption{À esquerda, trabalho executado pelos algoritmos exatos; as linhas
+  finas são as fórmulas fechadas $(n-1)!$ e $(n-1)(n-2)\,2^{n-3}+(n-1)$, e a
+  faixa sombreada vai do mínimo ao máximo do \textit{branch-and-bound}. À
+  direita, tempo por operação.}
+\label{fig:contadores}
+\end{figure}
+
+\paragraph{Extrapolação.} Como as contagens são exatas e o tempo por operação é
+estável, é possível estimar o tempo dos tamanhos não executados
+(Tabela~\ref{tab:extrapolacao}). A força bruta levaria \ExtFBvinte{} para 20
+cidades e \ExtFBvintecinco{} para 25. A programação dinâmica resolveria 30
+cidades em \ExtPDtrinta, mas precisaria de \ExtPDmemTrinta{} de memória; para
+40 cidades, \ExtPDquarenta{} e \ExtPDmemQuarenta.
+
+\begin{table}[ht]
+\centering
+\caption{Tempo e memória estimados para tamanhos não executados (tempo por
+  operação medido $\times$ contagem exata de operações).}
+\label{tab:extrapolacao}
+\fontetabela
+\input{tabelas/extrapolacao}
+\end{table}
+
+\FloatBarrier
+\subsection{O \textit{branch-and-bound} e a estrutura da instância}
+\label{sec:res-bnb}
+
+A Figura~\ref{fig:bnb} e a Tabela~\ref{tab:bnb} mostram o número de nós
+visitados pelo \textit{branch-and-bound} em três famílias. O número de nós é
+determinístico e independe da máquina; a linha de referência é o número de
+estados da programação dinâmica, $(n-1)\,2^{n-2}$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{imagem/bnb_familias.png}
+\caption{Nós visitados pelo \textit{branch-and-bound}, por família. Cada ponto
+  é uma instância; os triângulos marcam execuções interrompidas no teto de
+  $2 \times 10^8$ nós.}
+\label{fig:bnb}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Nós visitados pelo \textit{branch-and-bound} em 10 instâncias por
+  tamanho. ``Não concluídas'' são as execuções que atingiram o teto de nós.}
+\label{tab:bnb}
+\fontetabela
+\input{tabelas/bnb_familias}
+\end{table}
+
+Na família Uniforme, as \BBuniTotal{} execuções concluíram, e a mediana do
+número de nós fica uma a três ordens de grandeza abaixo do número de estados da
+programação dinâmica. Na família Não métrica a poda é menos eficaz, mas ainda
+consistente. Na família Agrupada o quadro se inverte: a partir de $n = 12$ a
+mediana já supera o número de estados da programação dinâmica, e
+\BBagrNaoConcluidas{} das \BBagrTotal{} execuções atingiram o teto de nós, a
+primeira delas com apenas \BBagrPrimeiroN{} cidades --- tamanho que a
+programação dinâmica resolve em \PDtempoQuatorze.
+
+\FloatBarrier
+\subsection{Qualidade das heurísticas em relação ao ótimo}
+\label{sec:res-qualidade}
+
+Para $n \leq 20$ o ótimo é conhecido, e a qualidade das heurísticas pode ser
+medida diretamente. A Figura~\ref{fig:qualidade} mostra a razão média entre o
+custo da rota e o custo ótimo; a Tabela~\ref{tab:qualidade} agrega os oito
+tamanhos.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{imagem/qualidade_pequenas.png}
+\caption{Razão entre o custo da rota heurística e o custo ótimo (média de 50
+  instâncias por ponto). Os traços horizontais marcam a pior instância da
+  2-aproximação em cada tamanho.}
+\label{fig:qualidade}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Razão custo/ótimo das heurísticas em 400 instâncias por família
+  ($n = 6$ a $20$). ``Ótimas'' é a fração das instâncias em que a heurística
+  encontrou uma rota ótima.}
+\label{tab:qualidade}
+\fontetabela
+\input{tabelas/qualidade}
+\end{table}
+
+Na família Uniforme com $n = 20$, o vizinho mais próximo fica em média
+\QualVMPuniVinte\% acima do ótimo e a 2-aproximação, \QualAGMuniVinte\%. O
+2-opt reduz o desvio para \QualVMPdoisUniVinte\% e encontra uma rota ótima em
+\QualVMPdoisOtimasUni\% das instâncias dessa família. Em nenhuma das 1.200
+instâncias métricas a 2-aproximação se aproximou de sua garantia: a pior razão
+observada foi \QualAGMpiorMetrica.
+
+Na família Não métrica, a 2-aproximação custa em média \QualAGMnmVinte{} vezes
+o ótimo em $n = 20$, excede o fator 2 em \QualNMacimaDoisVinte\% das instâncias
+desse tamanho e chega a \QualAGMnmPior{} vezes o ótimo na pior delas. A razão
+cresce com $n$ em todas as heurísticas, mas muito mais depressa na
+2-aproximação.
+
+\FloatBarrier
+\subsection{Heurísticas em instâncias grandes}
+\label{sec:res-escala}
+
+A Figura~\ref{fig:escala-tempo} coloca os dois grupos de algoritmos no mesmo
+gráfico. Os algoritmos exatos param antes de 30 cidades; as heurísticas
+resolvem \EscNmax{} cidades em \EscTempoVMP{} (vizinho mais próximo),
+\EscTempoAGM{} (2-aproximação) e \EscTempoVMPdois{} (VMP+2-opt). O ajuste em
+escala logarítmica dá expoentes de \ExpVMP{} e \ExpAGM{} para as duas
+heurísticas construtivas, em acordo com o custo teórico $\Theta(n^2)$, e de
+\ExpVMPdois{} e \ExpAGMdois{} para as composições com 2-opt: o número de
+varreduras até o ótimo local cresce lentamente, de \EscVarredurasMenor{} em
+$n = 20$ para \EscVarredurasMaior{} em $n = \EscNmax$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{imagem/escala_tempo.png}
+\caption{Tempo de execução em função de $n$ (família Uniforme). À direita, os
+  expoentes são a inclinação do ajuste em escala logarítmica para
+  $n \geq 200$.}
+\label{fig:escala-tempo}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Heurísticas na família Uniforme: tempo mediano e desvio médio sobre o
+  limite inferior de 1-árvore (teto garantido para o desvio em relação ao
+  ótimo).}
+\label{tab:escala}
+\fontetabela
+\input{tabelas/escala_uniforme}
+\end{table}
+
+A qualidade para $n$ grande é medida contra o limite inferior de 1-árvore
+(Tabela~\ref{tab:escala} e Figura~\ref{fig:escala-qualidade}). Na família
+Uniforme com $n = \EscNmax$, as rotas ficam no máximo \EscVMPuni\% (vizinho
+mais próximo), \EscAGMuni\% (2-aproximação), \EscVMPdoisuni\% (VMP+2-opt) e
+\EscAGMdoisuni\% (AGM+2-opt) acima do ótimo. Os desvios estabilizam-se a
+partir de $n \approx 200$: as heurísticas não pioram indefinidamente com o
+tamanho.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{imagem/escala_qualidade.png}
+\caption{Desvio das heurísticas em função de $n$. Na família Grade o desvio é
+  medido contra o ótimo, conhecido analiticamente; nas demais, contra o limite
+  inferior. O painel da família Não métrica usa escala logarítmica.}
+\label{fig:escala-qualidade}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Desvio médio das heurísticas nos dois maiores tamanhos de cada
+  família.}
+\label{tab:escala-familias}
+\fontetabela
+\input{tabelas/escala_familias}
+\end{table}
+
+A família Grade fornece a contraprova: ali o ótimo é conhecido, e os desvios
+\textit{reais} em $n = \EscNmaxGrade$ são de \EscVMPgrade\%, \EscAGMgrade\% e
+\EscVMPdoisgrade\% para o vizinho mais próximo, a 2-aproximação e VMP+2-opt,
+valores da mesma ordem dos tetos medidos na família Uniforme. Na família Não
+métrica, a rota da 2-aproximação custa \EscAGMnmVezes{} vezes o limite
+inferior em $n = \EscNmax$, e o desvio dobra cada vez que $n$ dobra.
+
+\FloatBarrier
+\subsection{Instância real: as 27 capitais brasileiras}
+\label{sec:res-capitais}
+
+A Figura~\ref{fig:capitais} e a Tabela~\ref{tab:capitais} apresentam as rotas
+pelas 27 capitais. A programação dinâmica não comporta essa instância (sua
+tabela ocuparia \PDmemVinteSete); o \textit{branch-and-bound} encontrou e
+provou a rota ótima, de \CapOtimo~km, em \CapTempoBB, visitando \CapNos{} nós
+e podando \CapPodas{} subárvores.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{imagem/capitais_mapa.png}
+\caption{Rotas pelas 27 capitais brasileiras, com origem em Belo Horizonte
+  (estrela). Distâncias geodésicas.}
+\label{fig:capitais}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Rotas pelas 27 capitais brasileiras.}
+\label{tab:capitais}
+\fontetabela
+\input{tabelas/capitais}
+\end{table}
+
+O vizinho mais próximo e a 2-aproximação ficam \CapVMPacima\% e
+\CapAGMacima\% acima do ótimo; ambos produzem rotas com cruzamentos
+evidentes no mapa. O 2-opt desfaz os cruzamentos e chega a \CapDoisacima\%
+do ótimo em poucos microssegundos. O limite inferior de 1-árvore vale
+\CapLimite~km: a 1-árvore de custo mínimo sob os preços finais \textit{é} a
+rota ótima, de modo que a relaxação lagrangiana, sozinha, prova a otimalidade
+dessa instância.

@@ -1,0 +1,258 @@
+\section{Análise dos Resultados}
+\label{sec:analise}
+
+\subsection{Três muros de naturezas diferentes}
+\label{sec:muros}
+
+Os três algoritmos exatos esbarram em limites, como a NP-completude faz
+esperar, mas cada um esbarra em um limite de natureza distinta.
+
+O muro da \textbf{força bruta} é de \textit{tempo} e é abrupto: \FBtempoMax{}
+para \FBnMax{} cidades, \ExtFBquinze{} para 15 e \ExtFBvinte{} para 20. Não há
+máquina que desloque esse limite de modo relevante: um computador mil vezes
+mais rápido resolveria apenas três cidades a mais.
+
+O muro da \textbf{programação dinâmica} é de \textit{memória}. Em tempo, ela
+iria longe: 30 cidades custariam \ExtPDtrinta. O que a detém é a tabela, que
+dobra a cada cidade e passaria de \PDmemMax{} em $n = \PDnMax$ para
+\ExtPDmemTrinta{} em $n = 30$. A recorrência~(\ref{eq:heldkarp}) troca o
+fatorial por uma exponencial justamente por memorizar um valor para cada par
+(conjunto, último vértice); a memória é o preço da economia de tempo, e,
+quando a memória acaba, não adianta esperar.
+
+O \textbf{\textit{branch-and-bound}} não tem um muro em $n$: tem um muro na
+\textit{estrutura da instância}. É o único que resolve as 27 capitais, e em
+\CapTempoBB; mas não conclui uma instância agrupada de \BBagrPrimeiroN{}
+cidades dentro do teto de nós, e, entre instâncias uniformes de mesmo tamanho,
+seu trabalho varia \BBrazaoNos{} vezes. Não há como saber, antes de executá-lo,
+em qual dos dois regimes uma instância cairá. A programação dinâmica é o
+oposto: lenta, mas com tempo e memória conhecidos antes da execução, até o
+último \textit{byte}.
+
+\FloatBarrier
+\subsection{O que decide o \textit{branch-and-bound} é o limite inferior}
+\label{sec:analise-bnb}
+
+Por que as instâncias agrupadas são tão mais difíceis para o
+\textit{branch-and-bound} que as uniformes? A Tabela~\ref{tab:limites}, que
+compara os dois limites inferiores com o ótimo nas instâncias de até 20
+cidades, sugere a resposta.
+
+\begin{table}[ht]
+\centering
+\caption{Limites inferiores em relação ao ótimo, nas 400 instâncias de cada
+  família com $n \leq 20$. A última coluna é a fração das instâncias em que o
+  limite de 1-árvore coincide com o ótimo.}
+\label{tab:limites}
+\fontetabela
+\input{tabelas/limites}
+\end{table}
+
+O limite~(\ref{eq:limitebb}) usado na poda apoia-se na árvore geradora mínima,
+e esta vale, em média, apenas \LimAGMagrupadaPct\% do ótimo na família Agrupada,
+contra \LimAGMuniformePct\% na Uniforme. A razão é geométrica: para ligar dois
+aglomerados distantes, a árvore usa \textit{uma} aresta longa, ao passo que
+uma rota precisa entrar e sair de cada aglomerado e paga, por isso, ao menos
+duas. O limite subestima sistematicamente o termo que domina o custo. Ao mesmo
+tempo, as ordens de visita \textit{dentro} de um aglomerado alteram o custo
+total muito pouco --- menos que a folga do limite ---, de modo que nenhuma
+delas pode ser descartada, e a busca aproxima-se da enumeração.
+
+Que a dificuldade está no limite, e não nas instâncias, mostra-o a outra
+coluna da Tabela~\ref{tab:limites}: nas mesmas instâncias agrupadas, o limite
+de 1-árvore fica, em média, a \LimUmaFolgaAgrupada\% do ótimo e coincide com
+ele em \LimUmaJustoAgrupada\% dos casos. Nas 27 capitais, ele \textit{é} o
+ótimo. Um \textit{branch-and-bound} que podasse com esse limite, em vez
+de~(\ref{eq:limitebb}), teria quase nada a explorar --- e foi exatamente esse o
+passo dado por \cite{held1970,held1971}. A história dos algoritmos exatos para
+o TSP é, em boa medida, a história de limites inferiores cada vez mais justos
+\cite{applegate2006}.
+
+\FloatBarrier
+\subsection{Garantia teórica não é qualidade média}
+\label{sec:analise-garantia}
+
+Das três heurísticas, apenas a 2-aproximação tem garantia constante. Ela foi,
+porém, a \textit{pior} em qualidade média em todas as famílias e em todos os
+tamanhos: em $n = \EscNmax$ na família Uniforme, até \EscAGMuni\% acima do
+ótimo, contra \EscVMPuni\% do vizinho mais próximo, cuja garantia cresce com
+$\log n$, e \EscVMPdoisuni\% do 2-opt, que não tem garantia alguma. Na família
+Grade, em que o desvio é exato, a ordem é a mesma: \EscAGMgrade\%,
+\EscVMPgrade\% e \EscVMPdoisgrade\%.
+
+Não há contradição. A garantia~(\ref{eq:doisaprox}) é uma afirmação sobre o
+\textit{pior caso}: vale para toda instância métrica, inclusive as construídas
+para enganar o algoritmo, e é obtida por uma cadeia de duas desigualdades,
+ambas folgadas na prática. A qualidade média é uma afirmação sobre instâncias
+típicas, e nela pesa o \textit{modo} como a rota é construída: o percurso em
+pré-ordem, ao terminar um ramo da árvore, salta para o início de outro, e esses
+saltos produzem as arestas longas e os cruzamentos visíveis na
+Figura~\ref{fig:construcao}(b). O vizinho mais próximo também deixa pontos para
+trás, mas em menor número; o 2-opt desfaz justamente os cruzamentos.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{imagem/exemplo_construcao.png}
+\caption{Uma instância de 12 cidades. (a) A árvore geradora mínima, cujo peso
+  é um limite inferior para o ótimo. (b) A rota em pré-ordem da 2-aproximação.
+  (c) A rota do vizinho mais próximo. (d) A rota ótima.}
+\label{fig:construcao}
+\end{figure}
+
+O que a garantia oferece é de outra natureza. Ela vale sem que se conheça o
+ótimo, para qualquer tamanho; nas 1.200 instâncias métricas de até 20 cidades,
+a pior razão observada foi \QualAGMpiorMetrica, e nas instâncias grandes a
+rota nunca passou de \EscAGMsobreArvore{} vezes o peso da árvore, sempre abaixo
+de 2. Nenhuma das outras heurísticas pode prometer o mesmo: para o vizinho mais
+próximo existem instâncias, ausentes das nossas famílias aleatórias, em que a
+razão cresce sem limite \cite{rosenkrantz1977}. Garantia e desempenho típico
+respondem a perguntas diferentes, e um estudo experimental sobre instâncias
+aleatórias mede apenas a segunda.
+
+Os valores medidos são coerentes com a literatura. \cite{johnson1997} relatam
+cerca de 25\% para o vizinho mais próximo em pontos uniformes, e medimos
+\EscVMPuni\%. Para o 2-opt relatam cerca de 5\%, e medimos \EscVMPdoisuni\%; a
+diferença é esperada, pois aqueles autores partem de uma rota inicial melhor e
+usam uma implementação mais elaborada, e o nosso limite inferior, obtido com
+um número limitado de iterações, é ligeiramente mais frouxo.
+
+\FloatBarrier
+\subsection{Quando a hipótese cai, a garantia cai junto}
+\label{sec:analise-naometrica}
+
+Na família Não métrica, a rota da 2-aproximação custa, em média,
+\QualAGMnmVinte{} vezes o ótimo já com 20 cidades e \EscAGMnmVezes{} vezes o
+limite inferior com \EscNmax, dobrando a cada vez que $n$ dobra. O mecanismo é
+simples. A árvore geradora mínima escolhe as arestas mais baratas do grafo e
+pesa, em média, \NmAGMmedia${}\times 10^6$, qualquer que seja $n$. Os atalhos
+do percurso em pré-ordem, porém, são arestas \textit{quaisquer}, de custo
+esperado $5 \times 10^5$ cada, e uma fração constante das $n$ arestas da rota
+é formada por atalhos; o custo da rota cresce, então, linearmente com $n$. É a
+desigualdade triangular que, no caso métrico, impede um atalho de custar mais
+que o caminho que ele substitui; sem ela, o terceiro passo da demonstração
+de~(\ref{eq:doisaprox}) não tem o que o sustente.
+
+O crescimento da razão poderia, em princípio, ser culpa do limite inferior, e
+não da heurística. Dois fatos afastam essa hipótese. Para $n \leq 20$, o
+limite coincide com o ótimo em \LimUmaJustoNaoMetrica\% das instâncias dessa
+família. Para $n$ grande, ele se mantém em torno de
+\NmLimiteMedio${}\times 10^6$, e sabe-se que o custo ótimo esperado, em grafos
+completos com custos independentes e uniformes em $[0, 1]$, converge para a
+constante $2{,}0415\ldots$ \cite{wastlund2010}; do mesmo modo, o peso médio
+medido da árvore é compatível com o limite teórico
+$\zeta(3) \approx 1{,}202$ \cite{frieze1985}. O ótimo, portanto, praticamente
+não cresce com $n$; são as rotas heurísticas que crescem. O vizinho mais
+próximo e o 2-opt também se degradam nessa família (\EscVMPnmVezes{} e
+\EscVMPdoisnmVezes{} vezes o limite em $n = \EscNmax$), mas lentamente.
+
+O experimento ilustra, sem demonstrá-lo, o resultado de \cite{sahni1976}
+discutido na Seção~\ref{sec:npcompleto}: fora do caso métrico, nenhum algoritmo
+polinomial pode oferecer garantia constante, a menos que $\Pclass = \NP$.
+
+\FloatBarrier
+\subsection{Dois desvios em relação ao modelo de custo}
+\label{sec:desvios}
+
+A extrapolação da Tabela~\ref{tab:extrapolacao} supõe que o tempo seja o
+número de operações multiplicado por um custo constante. A
+Figura~\ref{fig:contadores} mostra que a suposição vale com precisão de cerca
+de 15\%, e mostra também dois desvios sistemáticos. Como os contadores são
+determinísticos, os desvios não podem ser atribuídos a ruído, e ambos foram
+investigados com medições pontuais, fora da bateria.
+
+\paragraph{O degrau da programação dinâmica em $n = 20$.} O tempo por
+transição sobe de \PDnsDezenove~ns em $n = 19$ para \PDnsVinte~ns em $n = 20$ e
+assim permanece. A hipótese natural --- a tabela deixou de caber na memória
+\textit{cache} --- não se confirmou. A tabela de $n = 20$ ocupa 38~MiB e
+ultrapassa o limiar de 32~MiB acima do qual o alocador da biblioteca C passa a
+obter cada bloco diretamente do sistema operacional e a devolvê-lo ao final;
+cada execução recebe, então, páginas novas, que o sistema precisa zerar. Com
+esse mecanismo desativado, o tempo por transição de $n = 20$ a $22$ voltou a
+1,15--1,20~ns; forçando-o a partir de 1~MiB, o de $n = 17$ a $19$ subiu para
+1,53--1,63~ns. O degrau é, portanto, custo de obtenção de memória --- um custo
+real do algoritmo, que a contagem de transições não enxerga.
+
+\paragraph{O pico da força bruta em $n = 10$.} O tempo por nó sobe de
+\FBnsNove~ns em $n = 9$ para \FBnsDez~ns em $n = 10$ e volta a cair. Contadores
+de \textit{hardware} mostraram que a diferença está no número de instruções
+executadas por nó --- cerca de 60, 54 e 48 em $n = 10$, $11$ e $12$ ---, e não
+em falhas de \textit{cache} ou de predição de desvios (menos de 0,2\% dos
+desvios). O código gerado explica a contagem: o compilador expande a recursão
+em linha, em blocos de oito níveis, e só a entrada de cada bloco é uma chamada
+de função completa. A fração dos nós que são entradas de bloco é de 37\% em
+$n = 10$, 18\% em $n = 11$, 6\% em $n = 12$ e 1,5\% em $n = 13$, o que
+reproduz a forma do pico. Trata-se de um efeito do compilador, e não do
+algoritmo nem do processador.
+
+Nos dois casos, foi a existência de uma métrica determinística ao lado do
+tempo que tornou os desvios visíveis e permitiu separar o que pertence ao
+algoritmo do que pertence ao sistema em que ele executa. Nenhum dos dois
+compromete as conclusões: a extrapolação usa o tempo por operação do maior
+$n$ medido, já além de ambos os efeitos.
+
+\FloatBarrier
+\subsection{Vantagens e limitações de cada abordagem}
+\label{sec:vantagens}
+
+A Tabela~\ref{tab:vantagens} sintetiza a comparação.
+
+\begin{table}[ht]
+\centering
+\caption{Vantagens e limitações observadas.}
+\label{tab:vantagens}
+\fontetabela
+\begin{tabular}{p{2.6cm}p{5.6cm}p{5.6cm}}
+\hline
+\textbf{Algoritmo} & \textbf{Vantagens} & \textbf{Limitações} \\
+\hline
+Força bruta & Trivial de implementar e de conferir; memória $\Theta(n)$;
+  trabalho independente dos dados & Inviável além de cerca de \FBnMax{}
+  cidades \\
+Held--Karp & Ótimo garantido; tempo e memória conhecidos antes da execução;
+  melhor pior caso conhecido & Memória exponencial: \PDmemMax{} em
+  $n = \PDnMax$ \\
+\textit{Branch-and-bound} & Chega mais longe (27 cidades em milissegundos);
+  pouca memória; aproveita uma boa rota inicial & Tempo imprevisível; depende
+  da qualidade do limite inferior; pior caso fatorial \\
+\hline
+Vizinho mais próximo & O mais rápido; simples; cerca de 25\% acima do ótimo &
+  Sem garantia constante; deixa arestas longas para o final \\
+2-aproximação (AGM) & Única com garantia constante, válida sem conhecer o
+  ótimo & Pior qualidade média; a garantia exige desigualdade triangular \\
+2-opt & Melhor qualidade (5\% a 10\% acima do ótimo no caso euclidiano);
+  melhora qualquer rota inicial & Sem garantia; para em ótimo local; uma ordem
+  de grandeza mais lento que as construtivas \\
+\hline
+\end{tabular}
+\end{table}
+
+A escolha depende do que se pode pagar. Até cerca de 20 cidades, a programação
+dinâmica entrega o ótimo com custo previsível. Entre 20 e 30, o
+\textit{branch-and-bound} pode entregá-lo, sem promessa de prazo. Além disso,
+ou quando o prazo importa, uma heurística construtiva seguida de 2-opt fornece,
+em milissegundos, uma rota a poucos pontos percentuais do ótimo --- e um limite
+inferior permite dizer a quantos.
+
+\FloatBarrier
+\subsection{Ameaças à validade}
+
+\begin{itemize}
+  \item \textbf{Instâncias.} Com exceção das capitais, as instâncias são
+        sintéticas. Instâncias reais têm estruturas que nenhuma das famílias
+        reproduz por inteiro, e as distâncias das capitais são geodésicas, não
+        rodoviárias.
+  \item \textbf{Implementações.} O \textit{branch-and-bound} usa um limite
+        inferior simples e o 2-opt não usa listas de vizinhos; implementações
+        do estado da arte iriam muito mais longe, e os tamanhos máximos
+        relatados descrevem estas implementações, não os métodos em geral.
+  \item \textbf{Limite inferior.} Para $n$ grande, os desvios são tetos, e não
+        valores exatos; a subida de subgradiente é interrompida antes da
+        convergência, o que deixa o limite ligeiramente mais frouxo nas
+        instâncias maiores.
+  \item \textbf{Medição.} Os tempos provêm de uma única máquina, não dedicada.
+        A guarda da Seção~\ref{sec:medicao} descarta as medidas feitas sob
+        interferência passageira, mas não detecta uma carga que permaneça
+        constante durante toda a bateria. As conclusões apoiam-se, sempre que
+        possível, nas contagens determinísticas e em diferenças de ordens de
+        grandeza, que não dependem da máquina.
+\end{itemize}

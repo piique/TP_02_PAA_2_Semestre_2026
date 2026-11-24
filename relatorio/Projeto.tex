@@ -1,0 +1,130 @@
+% Trabalho Pratico de PAA - Estudo de um Problema NP-Completo
+% Problema do Caixeiro Viajante (TSP) - modelo de artigo da SBC
+%
+% Compilador: pdfLaTeX. Documento principal: este arquivo.
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english,brazil]{babel}
+\usepackage{graphicx,url}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{tikz}
+
+\sloppy
+
+% Paragrafos com titulo (\paragraph) mais compactos que o padrao do titlesec.
+\titlespacing*{\paragraph}{0pt}{5pt plus 2pt minus 1pt}{0.8em}
+
+% Flutuantes: permite que figuras e tabelas ocupem mais da pagina, para que
+% fiquem proximas do texto que as cita.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% Tabelas: fonte menor e linhas um pouco mais espacadas que o padrao.
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\fontetabela}{\footnotesize\setlength{\tabcolsep}{4.5pt}}
+
+% Notacao.
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\AGM}{\mathrm{AGM}}
+\newcommand{\NP}{\textsf{NP}}
+\newcommand{\Pclass}{\textsf{P}}
+\newcommand{\prob}[1]{\textsc{#1}}
+\newcommand{\redp}{\leq_p}
+
+% Numeros citados no texto: gerados por scripts/graficos.py a partir dos CSVs
+% de resultados/. Nenhum valor experimental e digitado a mao.
+\input{tabelas/numeros}
+
+% Codigo-fonte do anexo (arquivos copiados de src/ por compilar.sh).
+\lstset{
+  language=C++,
+  basicstyle=\ttfamily\fontsize{7.2}{8.6}\selectfont,
+  commentstyle=\itshape,
+  keywordstyle=\bfseries,
+  numbers=left,
+  numberstyle=\tiny,
+  numbersep=6pt,
+  xleftmargin=1.6em,
+  frame=tb,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible,
+  keepspaces=true
+}
+\renewcommand{\lstlistingname}{Código}
+
+\title{O Problema do Caixeiro Viajante: da NP-completude\\ à comparação
+  experimental entre algoritmos exatos e heurísticas}
+
+\author{Gabriel El-Dine Breguez da Cunha\inst{1}, Marcus Prado Silva\inst{1},\\
+  Paulo Henrique Rodrigues Neves\inst{1}, Pedro Henrique Vilaça Valverde\inst{1}}
+
+% Se desejado, os e-mails dos autores podem ser acrescentados ao final do
+% endereco com \email{...}, como no modelo da SBC.
+\address{Instituto de Ciências Exatas e Informática\\
+  Pontifícia Universidade Católica de Minas Gerais (PUC Minas)\\
+  Belo Horizonte -- MG -- Brasil\\[4pt]
+  Trabalho Prático de Projeto e Análise de Algoritmos\\
+  Professor: Walisson Ferreira de Carvalho
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+  \selectlanguage{english}%
+  We study the Travelling Salesman Problem from its NP-completeness proof to an
+  experimental comparison of three exact algorithms (brute force, Held--Karp
+  dynamic programming, branch-and-bound) and three heuristics (nearest
+  neighbour, the spanning-tree 2-approximation, 2-opt). Brute force stops at
+  \FBnMax{} cities and dynamic programming at \PDnMax, limited by memory rather
+  than time; branch-and-bound reaches \BBnMax, but its running time varies by
+  orders of magnitude between instances of the same size. The heuristics solve
+  \EscNmaxSemPonto{} cities in milliseconds, within \EscVMPdoisuniInt\% to
+  \EscAGMuniInt\% of a certified lower bound. The only algorithm with a
+  constant-factor guarantee had the worst average quality.
+  \selectlanguage{brazil}%
+\end{abstract}
+
+\begin{resumo}
+  Este trabalho estuda o Problema do Caixeiro Viajante, da demonstração de sua
+  NP-completude à comparação experimental de três algoritmos exatos (força
+  bruta, programação dinâmica de Held--Karp e \textit{branch-and-bound}) e
+  três heurísticas (vizinho mais próximo, 2-aproximação pela árvore geradora
+  mínima e 2-opt). A força bruta para em \FBnMax{} cidades e a programação
+  dinâmica em \PDnMax, limitada pela memória e não pelo tempo; o
+  \textit{branch-and-bound} chega a \BBnMax, mas seu tempo varia ordens de
+  grandeza entre instâncias de mesmo tamanho. As heurísticas resolvem
+  \EscNmax{} cidades em milissegundos, entre \EscVMPdoisuniInt\% e
+  \EscAGMuniInt\% acima de um limite inferior certificado. O único algoritmo
+  com garantia constante teve a pior qualidade média.
+\end{resumo}
+
+\input{secoes/introducao}
+\input{secoes/fundamentacao}
+\input{secoes/metodologia}
+\input{secoes/resultados}
+\input{secoes/analise}
+\input{secoes/conclusao}
+
+\bibliographystyle{sbc}
+\bibliography{Referencias}
+
+\input{secoes/anexo}
+
+\end{document}

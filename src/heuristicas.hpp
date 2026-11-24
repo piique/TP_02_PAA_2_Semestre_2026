@@ -33,8 +33,11 @@ Solucao vizinhoMaisProximo(const Instancia& inst, int inicio = 0);
  * Garantia: peso(AGM) <= otimo (retirar uma aresta da rota otima deixa uma
  * arvore geradora); o passeio completo pela arvore custa 2 x peso(AGM); e, pela
  * desigualdade triangular, pular vertices repetidos nao aumenta o custo.
+ *
+ * Se 'paiNaArvore' nao for nulo, recebe o pai de cada vertice na arvore
+ * geradora minima (-1 para a raiz), o que permite desenhar a arvore.
  */
-Solucao aproximacaoAGM(const Instancia& inst);
+Solucao aproximacaoAGM(const Instancia& inst, std::vector<int>* paiNaArvore = nullptr);
 
 /**
  * Busca local 2-opt (Croes, 1958) a partir de 'rotaInicial': remove duas

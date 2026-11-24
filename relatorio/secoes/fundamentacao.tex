@@ -1,0 +1,329 @@
+\section{Fundamentação Teórica}
+\label{sec:fundamentacao}
+
+\subsection{Definição formal do problema}
+\label{sec:definicao}
+
+Uma instância do TSP é um grafo completo não dirigido $G = (V, E)$, com
+$|V| = n$ vértices (as cidades), e uma função de custo
+$c : E \rightarrow \mathbb{Z}_{\geq 0}$, que associa a cada aresta $\{u, v\}$ um
+custo inteiro não negativo $c(u, v) = c(v, u)$. Uma \textbf{rota}
+(\textit{tour}) é um ciclo hamiltoniano de $G$, isto é, um ciclo que passa
+exatamente uma vez por cada vértice; ela pode ser descrita por uma permutação
+$\pi = (\pi_1, \pi_2, \ldots, \pi_n)$ de $V$, e seu custo é
+\begin{equation}
+  c(\pi) = \sum_{i=1}^{n-1} c(\pi_i, \pi_{i+1}) + c(\pi_n, \pi_1).
+\end{equation}
+
+O problema admite duas formulações, e a distinção entre elas é necessária para
+falar de NP-completude:
+
+\begin{description}
+  \item[Versão de otimização (\prob{TSP-Opt}).] Dados $G$ e $c$, encontrar uma
+        rota $\pi^*$ de custo mínimo. Denota-se $\OPT = c(\pi^*)$.
+  \item[Versão de decisão (\prob{TSP}).] Dados $G$, $c$ e um inteiro $k$,
+        responder se existe uma rota de custo no máximo $k$.
+\end{description}
+
+Como a rota é um ciclo, o vértice inicial e o sentido de percurso são
+irrelevantes: fixando-se $\pi_1$, restam $(n-1)!$ permutações, que representam
+$(n-1)!/2$ rotas distintas. Para $n = 27$, o número de capitais brasileiras,
+são cerca de $2 \times 10^{26}$ rotas.
+
+Este trabalho trata do TSP \textbf{simétrico}, definido acima. Dois casos
+particulares são importantes. No TSP \textbf{métrico}, os custos satisfazem a
+desigualdade triangular,
+\begin{equation}
+  c(u, w) \leq c(u, v) + c(v, w) \quad \text{para todos } u, v, w \in V,
+  \label{eq:triangular}
+\end{equation}
+ou seja, ir direto nunca é mais caro que fazer um desvio. No TSP
+\textbf{euclidiano}, os vértices são pontos do plano e o custo é a distância
+entre eles; todo TSP euclidiano é métrico. Como se verá, a
+desigualdade~(\ref{eq:triangular}) não torna o problema fácil, mas é a
+fronteira entre poder e não poder aproximar a solução ótima com garantia.
+
+\subsection{Importância e aplicações}
+\label{sec:aplicacoes}
+
+O TSP aparece, diretamente ou como subproblema, em situações bastante
+distintas:
+
+\begin{itemize}
+  \item \textbf{Logística e roteirização.} A rota de um veículo de entregas, de
+        coleta de lixo ou de leitura de medidores é um TSP sobre os pontos a
+        visitar. O problema de roteirização de veículos, formulado por
+        \cite{dantzig1959}, generaliza o TSP para uma frota com capacidade
+        limitada, e os métodos usados para resolvê-lo têm o TSP como núcleo.
+  \item \textbf{Manufatura.} Na fabricação de placas de circuito impresso, uma
+        máquina faz milhares de furos; o tempo gasto movendo a broca entre furos
+        é minimizado por uma rota curta que passa por todos eles. O mesmo vale
+        para \textit{plotters}, corte a laser e soldagem robotizada
+        \cite{grotschel1991}. Várias das maiores instâncias já resolvidas vêm
+        do projeto de circuitos integrados \cite{applegate2009}.
+  \item \textbf{Sequenciamento de tarefas.} Quando o tempo de preparação de uma
+        máquina depende da tarefa anterior (troca de cor em uma linha de pintura,
+        por exemplo), a ordem que minimiza o tempo total de preparação é uma
+        rota de custo mínimo no grafo das tarefas \cite{lenstra1975}.
+  \item \textbf{Biologia computacional.} A montagem de mapas genômicos e a
+        ordenação de marcadores podem ser modeladas como a busca de um caminho
+        hamiltoniano de custo mínimo, em que o custo mede a dissimilaridade
+        entre fragmentos \cite{applegate2006}.
+  \item \textbf{Astronomia e cristalografia.} Minimizar o deslocamento de um
+        telescópio, ou de um difratômetro de raios X, entre milhares de
+        posições de observação é novamente um TSP \cite{applegate2006}.
+\end{itemize}
+
+Além das aplicações, o TSP tem importância metodológica. A solução de uma
+instância de 49 cidades por \cite{dantzig1954} inaugurou o método dos planos de
+corte; o termo \textit{branch-and-bound} foi cunhado em um artigo sobre o TSP
+\cite{little1963}; e a relaxação lagrangiana ganhou uso geral a partir do
+trabalho de \cite{held1970,held1971} sobre o mesmo problema. O progresso é mensurável: a
+maior instância com otimalidade provada passou de 49 cidades, em 1954, para
+85.900, em 2006 \cite{applegate2009}.
+
+\subsection{Por que o TSP é NP-completo}
+\label{sec:npcompleto}
+
+\paragraph{As classes.} \Pclass{} é a classe dos problemas de decisão que podem
+ser \textit{resolvidos} em tempo polinomial; \NP{} é a classe dos problemas de
+decisão cujas respostas ``sim'' podem ser \textit{verificadas} em tempo
+polinomial, dado um certificado adequado. Um problema $A$ reduz-se
+polinomialmente a $B$ (escreve-se $A \redp B$) se existe uma função, calculável
+em tempo polinomial, que transforma cada instância de $A$ em uma instância de
+$B$ com a mesma resposta. Um problema $B$ é \textbf{NP-difícil} se $A \redp B$
+para todo $A \in \NP$, e é \textbf{NP-completo} se, além disso, pertence a
+\NP{} \cite{garey1979,cormen2022,ziviani2018}. Para demonstrar que um problema é
+NP-completo basta, portanto, mostrar que (i) ele está em \NP{} e (ii) algum
+problema já sabidamente NP-completo se reduz a ele.
+
+\paragraph{(i) O \prob{TSP} está em \NP.} O certificado de uma resposta ``sim''
+é a própria rota: uma sequência de $n$ vértices. O verificador confere, com um
+vetor de marcas, que cada vértice aparece exatamente uma vez, soma os $n$
+custos correspondentes e compara o total com $k$. São $O(n)$ operações sobre
+números cujo tamanho é polinomial no tamanho da entrada; logo, a verificação é
+polinomial. Note-se a assimetria que caracteriza \NP{}: conferir uma rota é
+imediato, ao passo que não se conhece certificado curto para a resposta
+``não''.
+
+\paragraph{(ii) O \prob{TSP} é NP-difícil.} A demonstração clássica reduz o
+problema do \prob{Ciclo Hamiltoniano} --- dado um grafo \textit{qualquer} $G$,
+decidir se ele possui um ciclo que passa exatamente uma vez por cada vértice
+--- ao \prob{TSP} \cite{karp1972,garey1979,cormen2022}. Dado um grafo
+$G = (V, E)$, constrói-se a instância $(G', c, k)$ em que $G'$ é o grafo
+completo sobre o mesmo conjunto $V$ de vértices,
+\begin{equation}
+  c(u, v) =
+  \begin{cases}
+    0, & \text{se } \{u, v\} \in E, \\
+    1, & \text{se } \{u, v\} \notin E,
+  \end{cases}
+  \label{eq:reducao}
+\end{equation}
+e $k = 0$. A construção examina os $n(n-1)/2$ pares de vértices e é,
+evidentemente, polinomial. A Figura~\ref{fig:reducao} ilustra a transformação.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[v/.style={circle,draw,inner sep=1pt,minimum size=15pt,font=\footnotesize}]
+  \begin{scope}
+    \foreach \n/\a in {a/90,b/18,c/-54,d/-126,e/162}
+      \node[v] (\n) at (\a:1.55) {$\n$};
+    \draw[line width=1.7pt] (a)--(b)--(c)--(d)--(e)--(a);
+    \draw (a)--(c);
+    \node at (0,-2.25) {\footnotesize (a) Grafo $G$};
+  \end{scope}
+  \draw[->,line width=0.9pt] (2.55,0) -- (4.05,0);
+  \begin{scope}[xshift=6.6cm]
+    \foreach \n/\a in {a/90,b/18,c/-54,d/-126,e/162}
+      \node[v] (\n2) at (\a:1.55) {$\n$};
+    \draw[line width=1.7pt] (a2)--(b2)--(c2)--(d2)--(e2)--(a2);
+    \draw (a2)--(c2);
+    \draw[dashed] (a2)--(d2) (b2)--(d2) (b2)--(e2) (c2)--(e2);
+    \node at (0,-2.25) {\footnotesize (b) Instância do \prob{TSP}: $G'$, $k = 0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Redução do \prob{Ciclo Hamiltoniano} ao \prob{TSP}. As arestas de $G$
+  recebem custo 0 (traço contínuo) e os pares não adjacentes, custo 1
+  (tracejado). O ciclo hamiltoniano de $G$ (em negrito) é exatamente uma rota
+  de custo 0 em $G'$.}
+\label{fig:reducao}
+\end{figure}
+
+Resta mostrar que a resposta é preservada, isto é, que $G$ tem ciclo
+hamiltoniano \textbf{se e somente se} $G'$ tem rota de custo no máximo $0$:
+
+\begin{itemize}
+  \item[($\Rightarrow$)] Se $G$ tem um ciclo hamiltoniano $h$, todas as arestas
+        de $h$ pertencem a $E$ e têm, por~(\ref{eq:reducao}), custo 0 em $G'$.
+        Logo $h$ é uma rota de $G'$ de custo 0.
+  \item[($\Leftarrow$)] Se $G'$ tem uma rota $h'$ de custo no máximo 0, então,
+        como os custos valem 0 ou 1, toda aresta de $h'$ tem custo 0 e, portanto,
+        pertence a $E$. Logo $h'$ usa apenas arestas de $G$ e é um ciclo
+        hamiltoniano de $G$.
+\end{itemize}
+
+Assim, um algoritmo polinomial para o \prob{TSP} decidiria o \prob{Ciclo
+Hamiltoniano} em tempo polinomial. De (i) e (ii), o \prob{TSP} é NP-completo.
+
+\paragraph{De onde vem a dificuldade do \prob{Ciclo Hamiltoniano}.} A redução
+acima apenas transfere a dificuldade. A cadeia completa parte do teorema de
+\cite{cook1971}, segundo o qual a satisfatibilidade de fórmulas booleanas
+(\prob{SAT}) é NP-completa, e prossegue por reduções na linha inaugurada por
+\cite{karp1972}, aqui na sequência adotada por \cite{garey1979}:
+\begin{align*}
+  \prob{SAT} \;&\redp\; \prob{3-SAT} \;\redp\; \prob{Cobertura por Vértices} \\
+  &\redp\; \prob{Ciclo Hamiltoniano} \;\redp\; \prob{TSP}.
+\end{align*}
+O passo mais elaborado é o penúltimo. Dada uma instância da \prob{Cobertura por Vértices} --- um
+grafo $H$ e um inteiro $K$ ---, constrói-se um grafo em que cada aresta
+$\{u, v\}$ de $H$ é substituída por um componente de 12 vértices, com um
+``lado'' associado a $u$ e outro a $v$. O componente é desenhado de modo que um
+ciclo hamiltoniano só consiga atravessá-lo de três maneiras: entrando e saindo
+pelo lado de $u$ e visitando os 12 vértices; fazendo o mesmo pelo lado de $v$;
+ou atravessando os dois lados separadamente, seis vértices de cada vez. Essas
+três maneiras correspondem a ``$u$ cobre a aresta'', ``$v$ cobre a aresta'' e
+``ambos a cobrem''. Os componentes das arestas incidentes a um mesmo vértice de
+$H$ são encadeados em um caminho, e acrescentam-se $K$ vértices seletores,
+ligados às duas extremidades de todos os caminhos. Um ciclo hamiltoniano usa os
+$K$ seletores para escolher $K$ caminhos --- isto é, $K$ vértices de $H$ --- e
+só consegue visitar todos os componentes se toda aresta de $H$ tiver pelo menos
+uma extremidade escolhida, ou seja, se os $K$ vértices formarem uma cobertura.
+
+\paragraph{Consequências.} Três observações completam o quadro e orientam os
+experimentos deste trabalho.
+
+\textit{A versão de otimização é NP-difícil.} Quem encontra a rota ótima
+responde à versão de decisão comparando $\OPT$ com $k$; logo, \prob{TSP-Opt} é
+pelo menos tão difícil quanto \prob{TSP}. A recíproca também vale: com um
+algoritmo para a versão de decisão, uma busca binária sobre $k$ determina
+$\OPT$ com um número polinomial de chamadas. A menos que $\Pclass = \NP$, não
+existe algoritmo polinomial para nenhuma das duas.
+
+\textit{A desigualdade triangular não torna o problema fácil.} Trocando os
+custos 0 e 1 de~(\ref{eq:reducao}) por 1 e 2 e fazendo $k = n$, a mesma
+demonstração continua válida, e custos em $\{1, 2\}$ satisfazem a desigualdade
+triangular, pois $2 \leq 1 + 1$. O TSP métrico é, portanto, NP-completo; o
+mesmo vale para o euclidiano \cite{papadimitriou1977}.
+
+\textit{Sem a desigualdade triangular, nem aproximar é possível.} Sejam
+$\rho \geq 1$ uma constante e a redução~(\ref{eq:reducao}) com custos 1 para as
+arestas de $G$ e $\rho n + 1$ para as demais. Se $G$ tem ciclo hamiltoniano,
+$\OPT = n$; caso contrário, toda rota usa ao menos uma aresta cara e custa mais
+que $\rho n$. Um algoritmo polinomial que garantisse rotas de custo no máximo
+$\rho \cdot \OPT$ distinguiria os dois casos e decidiria o \prob{Ciclo
+Hamiltoniano}. Logo, a menos que $\Pclass = \NP$, o TSP geral não admite
+algoritmo de aproximação com razão constante \cite{sahni1976}. Esse resultado
+motiva a família de instâncias não métricas da Seção~\ref{sec:massas}.
+
+\subsection{Algoritmos existentes}
+\label{sec:algoritmos}
+
+\subsubsection{Algoritmos exatos}
+
+\paragraph{Enumeração.} Avaliar as $(n-1)!$ permutações custa $\Theta(n!)$ e é
+viável apenas para instâncias mínimas, mas serve de referência de corretude.
+
+\paragraph{Programação dinâmica.} \cite{bellman1962} e \cite{held1962}
+observaram que o melhor modo de completar um caminho parcial depende apenas do
+\textit{conjunto} de cidades já visitadas e da cidade atual, e não da ordem das
+visitas. Fixando o vértice $0$ como origem e definindo $C(S, j)$ como o menor
+custo de um caminho que parte de $0$, visita exatamente os vértices de
+$S \subseteq V \setminus \{0\}$ e termina em $j \in S$, tem-se
+\begin{align}
+  C(\{j\}, j) &= c(0, j), \nonumber \\
+  C(S, j) &= \min_{i \in S \setminus \{j\}} \bigl[\, C(S \setminus \{j\}, i) + c(i, j) \,\bigr],
+  \qquad |S| \geq 2, \label{eq:heldkarp} \\
+  \OPT &= \min_{j \neq 0} \bigl[\, C(V \setminus \{0\}, j) + c(j, 0) \,\bigr]. \nonumber
+\end{align}
+São $(n-1)\,2^{n-2}$ estados e $(n-1)(n-2)\,2^{n-3}$ avaliações do mínimo, ou
+seja, tempo $\Theta(n^2 2^n)$ e memória $\Theta(n\,2^n)$. O ganho sobre a
+enumeração é enorme --- de fatorial para exponencial ---, mas é pago em
+memória. Passados mais de sessenta anos, esse continua sendo, até onde
+sabemos, o melhor limite de tempo de pior caso conhecido para o TSP com custos
+arbitrários.
+
+\paragraph{\textit{Branch-and-bound}.} A enumeração pode ser podada: se um
+\textbf{limite inferior} para o custo de qualquer rota que estenda um caminho
+parcial já iguala ou excede o custo da melhor rota conhecida, toda a subárvore
+de enumeração pode ser descartada \cite{little1963}. A eficiência depende da
+qualidade do limite. O mais simples é a árvore geradora mínima (AGM):
+retirando-se uma aresta de uma rota obtém-se uma árvore geradora, de modo que
+$c(\AGM) \leq \OPT$. \cite{held1970,held1971} fortaleceram essa ideia com as
+\textbf{1-árvores} e a relaxação lagrangiana, descritas na
+Seção~\ref{sec:limites}. O pior caso do \textit{branch-and-bound} continua
+exponencial.
+
+\paragraph{\textit{Branch-and-cut}.} O estado da arte formula o TSP como
+programa linear inteiro e acrescenta, sob demanda, desigualdades válidas que
+cortam soluções fracionárias, em uma linha que vai de \cite{dantzig1954} a
+\cite{padberg1991} e ao resolvedor Concorde \cite{applegate2006}, com o qual
+foi provada a otimalidade de uma rota por 85.900 pontos \cite{applegate2009}.
+Trata-se, porém, de dezenas de milhares de linhas de código e, naquele caso, de
+um tempo de processamento acumulado da ordem de cem anos; o pior caso
+permanece exponencial.
+
+\subsubsection{Algoritmos de aproximação}
+
+Um algoritmo é $\rho$-aproximado se executa em tempo polinomial e devolve, para
+\textit{toda} instância, uma rota de custo no máximo $\rho \cdot \OPT$. Pela
+Seção~\ref{sec:npcompleto}, tais algoritmos só podem existir para o caso
+métrico.
+
+\paragraph{Árvore geradora mínima (2-aproximação).} O algoritmo constrói uma
+AGM, percorre-a em pré-ordem e devolve os vértices na ordem da primeira visita
+\cite{rosenkrantz1977,cormen2022}. A garantia segue de três fatos. Primeiro,
+$c(\AGM) \leq \OPT$, como visto acima. Segundo, o passeio completo pela árvore,
+que desce e sobe por cada aresta, custa exatamente $2\,c(\AGM)$. Terceiro, a
+rota em pré-ordem é obtida desse passeio saltando os vértices já visitados, e,
+pela desigualdade triangular, um atalho nunca aumenta o custo. Portanto,
+\begin{equation}
+  c(\text{rota}) \;\leq\; 2\,c(\AGM) \;\leq\; 2\,\OPT. \label{eq:doisaprox}
+\end{equation}
+O terceiro passo é o único que usa a desigualdade triangular; sem ela, a
+garantia deixa de existir.
+
+\paragraph{Algoritmos melhores.} \cite{christofides1976} substituiu a
+duplicação das arestas por um emparelhamento perfeito de custo mínimo entre os
+vértices de grau ímpar da árvore, obtendo razão $3/2$ em tempo $O(n^3)$. Esse
+foi o melhor fator conhecido por 45 anos, até que \cite{karlin2021} o
+reduziram para $3/2 - \varepsilon$, com $\varepsilon > 10^{-36}$. No sentido
+oposto, é NP-difícil aproximar o TSP métrico com razão melhor que $123/122$
+\cite{karpinski2015}. Para o caso euclidiano, \cite{arora1998} mostrou que
+existe um esquema de aproximação polinomial: para qualquer
+$\varepsilon > 0$ fixo, obtém-se uma rota de custo no máximo
+$(1+\varepsilon)\,\OPT$ em tempo polinomial em $n$. Para a variante
+assimétrica, o primeiro algoritmo de razão constante só foi obtido por
+\cite{svensson2020}.
+
+\subsubsection{Heurísticas}
+
+Heurísticas não oferecem garantia constante, mas costumam ser melhores na
+prática.
+
+\paragraph{Vizinho mais próximo.} Parte-se de uma cidade e vai-se sempre à
+cidade não visitada mais próxima, em tempo $\Theta(n^2)$. No caso métrico, a
+rota custa no máximo $\frac{1}{2}(\lceil \log_2 n \rceil + 1)\,\OPT$, e existem
+instâncias em que a razão de fato cresce como $\Theta(\log n)$
+\cite{rosenkrantz1977}: a escolha gulosa deixa cidades isoladas para trás, que
+precisam ser alcançadas no final por arestas longas.
+
+\paragraph{Busca local.} O \textbf{2-opt} \cite{croes1958} remove duas arestas
+da rota e reconecta os dois caminhos resultantes da única outra maneira
+possível, o que equivale a inverter um trecho da rota; repete-se enquanto
+alguma troca reduzir o custo. No plano, toda troca que desfaz um cruzamento de
+arestas é uma melhoria, de modo que uma rota 2-ótima não tem cruzamentos. O
+método de \cite{lin1973} generaliza a ideia para trocas de profundidade
+variável e, na implementação de \cite{helsgaun2000}, obtém rotas a cerca de
+1\% do ótimo em instâncias com dezenas de milhares de cidades. O estudo
+experimental de referência \cite{johnson1997} relata, para pontos uniformes no
+plano, desvios da ordem de 25\% para o vizinho mais próximo e de 5\% para o
+2-opt em relação ao limite de Held--Karp. Do ponto de vista teórico, o 2-opt
+pode precisar de um número exponencial de trocas no pior caso, embora seja
+polinomial sob análise suavizada \cite{englert2014}.
+
+\paragraph{Aprendizado de máquina.} Uma linha recente treina redes neurais para
+construir rotas ou para guiar a busca local \cite{kool2019,bengio2021}. Até o
+momento, esses métodos não superam as melhores heurísticas clássicas em
+instâncias grandes, mas ampliam o repertório de técnicas para variantes do
+problema com restrições adicionais.

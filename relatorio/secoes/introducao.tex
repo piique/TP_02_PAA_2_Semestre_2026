@@ -1,0 +1,61 @@
+\section{Introdução}
+\label{sec:introducao}
+
+Um vendedor precisa visitar um conjunto de cidades, passando uma única vez por
+cada uma, e voltar ao ponto de partida percorrendo a menor distância possível.
+O enunciado cabe em uma frase e é compreendido por qualquer pessoa; ainda
+assim, o Problema do Caixeiro Viajante (\textit{Travelling Salesman Problem},
+TSP) é um dos problemas mais estudados da Ciência da Computação e da Pesquisa
+Operacional \cite{lawler1985,applegate2006,cook2012}, e não se conhece
+algoritmo que o resolva em tempo polinomial.
+
+O interesse pelo TSP tem duas origens. A primeira é prática: roteirizar
+entregas, sequenciar furos em uma placa de circuito impresso, ordenar tarefas
+em uma máquina e montar fragmentos de DNA são problemas que se reduzem a
+encontrar uma rota curta que passa por todos os pontos de um conjunto
+\cite{lenstra1975,applegate2006}. A segunda é teórica: a versão de decisão do
+TSP é NP-completa \cite{karp1972,garey1979}, de modo que um algoritmo
+polinomial para ele resolveria, de uma só vez, todos os problemas da classe
+\NP{}. O TSP tornou-se, por isso, o campo de provas em que foram desenvolvidas
+técnicas hoje gerais, como planos de corte, \textit{branch-and-bound}, relaxação
+lagrangiana e busca local \cite{cook2012}.
+
+\subsection{Problema}
+
+Saber que um problema é NP-completo não elimina a necessidade de resolvê-lo.
+Este trabalho investiga a pergunta que se segue a essa constatação:
+\textbf{até que tamanho de entrada é possível obter a rota ótima, quanto se
+perde em qualidade ao trocar o algoritmo exato por uma heurística, e o que as
+garantias teóricas dizem --- e deixam de dizer --- sobre o comportamento
+observado?}
+
+\subsection{Objetivos}
+
+O objetivo geral é estudar o TSP sob os pontos de vista teórico e
+experimental. Os objetivos específicos são:
+
+\begin{enumerate}
+  \item definir formalmente o problema e contextualizar sua importância;
+  \item explicar por que ele pertence à classe NP-completa, descrevendo a
+        demonstração clássica;
+  \item levantar os principais algoritmos existentes;
+  \item implementar três algoritmos exatos --- força bruta, programação
+        dinâmica de Held--Karp e \textit{branch-and-bound} --- e três
+        heurísticas --- vizinho mais próximo, algoritmo 2-aproximado baseado em
+        árvore geradora mínima e busca local 2-opt;
+  \item elaborar massas de teste que exercitem tanto as hipóteses das garantias
+        teóricas quanto a sua violação;
+  \item comparar experimentalmente os algoritmos quanto a tempo de execução,
+        qualidade da solução e comportamento com o crescimento da entrada, e
+        discutir vantagens e limitações de cada abordagem.
+\end{enumerate}
+
+\subsection{Organização do texto}
+
+A Seção~\ref{sec:fundamentacao} apresenta a fundamentação teórica: definição
+formal, aplicações, demonstração de NP-completude e algoritmos da literatura. A
+Seção~\ref{sec:metodologia} descreve os algoritmos implementados, as massas de
+teste e o procedimento de medição. A Seção~\ref{sec:resultados} apresenta os
+resultados, que são analisados na Seção~\ref{sec:analise}. A
+Seção~\ref{sec:conclusao} conclui o trabalho. O código-fonte dos algoritmos
+está no Anexo~A.

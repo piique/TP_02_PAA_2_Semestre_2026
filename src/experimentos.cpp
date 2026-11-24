@@ -9,6 +9,7 @@
 #include <iostream>
 #include <limits>
 #include <sstream>
+#include <thread>
 
 #include "exatos.hpp"
 #include "heuristicas.hpp"
@@ -60,10 +61,21 @@ constexpr int N_MAX_BNB_NAO_METRICA = 22;
 const int TAMANHOS_QUALIDADE[] = {6, 8, 10, 12, 14, 16, 18, 20};
 constexpr int SEMENTES_QUALIDADE = 50;
 
-/** Escala: tamanhos das instancias grandes. */
+/** Escala: tamanhos das instancias grandes (na grade, n = l x c com l*c par). */
 const int TAMANHOS_ESCALA[] = {20, 50, 100, 200, 500, 1000, 2000};
 const int TAMANHOS_ESCALA_GRADE[] = {36, 100, 196, 484, 1024, 1936};
-constexpr int SEMENTES_ESCALA = 5;
+
+/**
+ * Instancias por tamanho na escala: mais instancias onde cada uma e barata. O
+ * custo e dominado pelo limite inferior (O(n^2) por iteracao de subgradiente),
+ * nao pelas heuristicas.
+ */
+int instanciasNaEscala(int n) {
+    if (n <= 200)  return 20;
+    if (n <= 500)  return 10;
+    if (n <= 1000) return 5;
+    return 3;
+}
 
 /** Duracao-alvo de um lote e limiar a partir do qual o piloto vira medida. */
 constexpr double ALVO_LOTE_MS = 1.0;
@@ -118,17 +130,88 @@ std::ofstream abrirCsv(const std::string& caminho, const std::string& cabecalho)
 
 void escreverTempo(std::ofstream& out, const Estatistica& t) {
     out << t.mediana_ms << ',' << t.media_ms << ',' << t.minimo_ms << ','
-        << t.desvio_ms << ',' << t.mad_ms << ',' << t.repeticoes << ',' << t.lote;
+        << t.desvio_ms << ',' << t.mad_ms << ',' << t.repeticoes << ',' << t.lote << ','
+        << t.guarda_ms << ',' << t.descartes;
 }
 
 const char* CABECALHO_TEMPO =
-    "tempo_mediana_ms,tempo_media_ms,tempo_min_ms,tempo_desvio_ms,tempo_mad_ms,repeticoes,lote";
+    "tempo_mediana_ms,tempo_media_ms,tempo_min_ms,tempo_desvio_ms,tempo_mad_ms,repeticoes,lote,"
+    "guarda_ms,descartes";
 
 double mediana(std::vector<double> v) {
     if (v.empty()) return 0.0;
     std::sort(v.begin(), v.end());
     const std::size_t k = v.size();
     return (k % 2 == 1) ? v[k / 2] : 0.5 * (v[k / 2 - 1] + v[k / 2]);
+}
+
+// --- Guarda contra interferencia de outros processos --------------------------
+
+/** Tolerancia da carga de calibracao em relacao ao menor tempo ja observado. */
+constexpr double TOLERANCIA_GUARDA = 0.05;
+
+/** Tempo maximo de espera por maquina quieta antes de aceitar a medida assim mesmo. */
+constexpr double ESPERA_MAXIMA_S = 300.0;
+
+struct EstadoGuarda {
+    double referencia_ms = 0.0;         // menor tempo ja observado da calibracao
+    double maior_aceito_ms = 0.0;       // maior tempo de calibracao entre as rodadas aceitas
+    std::uint64_t descartes = 0;        // rodadas descartadas em toda a execucao
+    std::uint64_t esperasEsgotadas = 0; // esperas que estouraram ESPERA_MAXIMA_S
+    bool referenciaRebaixada = false;   // a referencia caiu mais que a tolerancia
+};
+EstadoGuarda guarda;
+
+/**
+ * Carga de calibracao: 2-opt sobre uma instancia fixa de 200 pontos (~0,2 ms).
+ * Devolve o menor de 5 tempos e atualiza a referencia.
+ */
+double medirGuarda() {
+    static const Instancia inst = gerarInstancia(TipoInstancia::UNIFORME, 200, 7);
+    static const std::vector<int> rotaInicial = vizinhoMaisProximo(inst).rota;
+    static const Custo custoEsperado = doisOpt(inst, rotaInicial).custo;
+
+    double menor = std::numeric_limits<double>::infinity();
+    for (int k = 0; k < 5; ++k) {
+        const auto t0 = Relogio::now();
+        const Solucao s = doisOpt(inst, rotaInicial);
+        const auto t1 = Relogio::now();
+        if (s.custo != custoEsperado) abortar("a carga de calibracao nao e deterministica.");
+        menor = std::min(menor, emMs(t1 - t0));
+    }
+    if (guarda.referencia_ms == 0.0 || menor < guarda.referencia_ms) {
+        if (guarda.referencia_ms != 0.0
+            && menor < guarda.referencia_ms * (1.0 - TOLERANCIA_GUARDA)) {
+            guarda.referenciaRebaixada = true;
+        }
+        guarda.referencia_ms = menor;
+    }
+    return menor;
+}
+
+bool maquinaQuieta(double calibracao_ms) {
+    return calibracao_ms <= guarda.referencia_ms * (1.0 + TOLERANCIA_GUARDA);
+}
+
+/**
+ * Espera a carga de calibracao voltar ao tempo de referencia e devolve a
+ * leitura aceita. Entre as tentativas dorme 100 ms (para nao disputar o
+ * processador com quem esta causando a interferencia) e reaquece por 20 ms
+ * (o processador reduz a frequencia enquanto o processo dorme).
+ */
+double esperarMaquinaQuieta() {
+    const auto inicio = Relogio::now();
+    while (true) {
+        const double g = medirGuarda();
+        if (maquinaQuieta(g)) return g;
+        if (std::chrono::duration<double>(Relogio::now() - inicio).count() > ESPERA_MAXIMA_S) {
+            ++guarda.esperasEsgotadas;
+            return g;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        const auto reaquecimento = Relogio::now();
+        while (emMs(Relogio::now() - reaquecimento) < 20.0) (void) medirGuarda();
+    }
 }
 
 // --- Composicoes medidas como um unico algoritmo -----------------------------
@@ -226,29 +309,55 @@ std::vector<Medicao> medirIntercalado(const Instancia& inst,
     std::vector<std::vector<double>> tempos(q);
     std::vector<int> lote(q, 1);
     std::vector<std::size_t> repeticoes(q, 0);
+    std::vector<double> maiorGuarda(q, 0.0);
+    std::vector<int> descartes(q, 0);
 
-    // 1. Piloto: aquece, estima a duracao e dimensiona lote e repeticoes.
+    // 1. Piloto: aquece, estima a duracao e dimensiona lote e repeticoes. Como o
+    //    piloto vira medida quando e longo, ele tambem e cercado pela guarda.
     for (std::size_t i = 0; i < q; ++i) {
-        const auto t0 = Relogio::now();
-        medicoes[i].solucao = tarefas[i].executar();
-        const auto t1 = Relogio::now();
-        conferir(inst, tarefas[i].nome, medicoes[i].solucao);
+        while (true) {
+            const double antes = esperarMaquinaQuieta();
+            const auto t0 = Relogio::now();
+            medicoes[i].solucao = tarefas[i].executar();
+            const auto t1 = Relogio::now();
+            const double depois = medirGuarda();
+            conferir(inst, tarefas[i].nome, medicoes[i].solucao);
 
-        const double piloto = emMs(t1 - t0);
-        if (piloto < ALVO_LOTE_MS) {
-            const double k = std::ceil(ALVO_LOTE_MS / std::max(piloto, 1e-6));
-            lote[i] = static_cast<int>(std::min<double>(k, LOTE_MAXIMO));
+            const double piloto = emMs(t1 - t0);
+            if (!maquinaQuieta(depois) && guarda.esperasEsgotadas == 0) {
+                ++descartes[i];
+                ++guarda.descartes;
+                continue;   // repete o piloto
+            }
+            if (piloto < ALVO_LOTE_MS) {
+                const double k = std::ceil(ALVO_LOTE_MS / std::max(piloto, 1e-6));
+                lote[i] = static_cast<int>(std::min<double>(k, LOTE_MAXIMO));
+            }
+            repeticoes[i] = static_cast<std::size_t>(repeticoesPara(piloto * lote[i]));
+            if (piloto >= PILOTO_LONGO_MS) {
+                tempos[i].push_back(piloto);
+                maiorGuarda[i] = std::max({maiorGuarda[i], antes, depois});
+            }
+            break;
         }
-        repeticoes[i] = static_cast<std::size_t>(repeticoesPara(piloto * lote[i]));
-        if (piloto >= PILOTO_LONGO_MS) tempos[i].push_back(piloto);
     }
 
-    // 2. Rodizio: um lote de cada tarefa por rodada.
-    bool resta = true;
-    while (resta) {
-        resta = false;
+    // 2. Rodizio: um lote de cada tarefa por rodada, cercado pela guarda. Uma
+    //    rodada medida sob interferencia e descartada por inteiro e repetida.
+    std::vector<double> daRodada(q);
+    std::vector<char> participa(q);
+    double antes = -1.0;   // leitura "depois" da rodada anterior, se aceita
+    while (true) {
+        bool resta = false;
         for (std::size_t i = 0; i < q; ++i) {
-            if (tempos[i].size() >= repeticoes[i]) continue;
+            participa[i] = tempos[i].size() < repeticoes[i];
+            resta = resta || participa[i];
+        }
+        if (!resta) break;
+
+        if (antes < 0.0) antes = esperarMaquinaQuieta();
+        for (std::size_t i = 0; i < q; ++i) {
+            if (!participa[i]) continue;
             Solucao s;
             const auto t0 = Relogio::now();
             for (int k = 0; k < lote[i]; ++k) s = tarefas[i].executar();
@@ -258,14 +367,31 @@ std::vector<Medicao> medirIntercalado(const Instancia& inst,
             if (s.custo != medicoes[i].solucao.custo) {
                 abortar(tarefas[i].nome + " nao e deterministico em " + inst.nome + ".");
             }
-            tempos[i].push_back(emMs(t1 - t0) / lote[i]);
-            if (tempos[i].size() < repeticoes[i]) resta = true;
+            daRodada[i] = emMs(t1 - t0) / lote[i];
         }
+        const double depois = medirGuarda();
+        if (!maquinaQuieta(depois) && guarda.esperasEsgotadas == 0) {
+            for (std::size_t i = 0; i < q; ++i) {
+                if (participa[i]) ++descartes[i];
+            }
+            ++guarda.descartes;
+            antes = -1.0;   // espera a maquina voltar ao normal antes de repetir
+            continue;
+        }
+        for (std::size_t i = 0; i < q; ++i) {
+            if (!participa[i]) continue;
+            tempos[i].push_back(daRodada[i]);
+            maiorGuarda[i] = std::max({maiorGuarda[i], antes, depois});
+        }
+        antes = depois;
     }
 
     for (std::size_t i = 0; i < q; ++i) {
         medicoes[i].tempo = resumir(tempos[i]);
         medicoes[i].tempo.lote = lote[i];
+        medicoes[i].tempo.guarda_ms = maiorGuarda[i];
+        medicoes[i].tempo.descartes = descartes[i];
+        guarda.maior_aceito_ms = std::max(guarda.maior_aceito_ms, maiorGuarda[i]);
     }
     return medicoes;
 }
@@ -280,7 +406,50 @@ void aquecerCPU() {
         descartavel += static_cast<std::uint64_t>(vmpMaisDoisOpt(inst).custo);
     }
     if (descartavel == 0) std::cerr << "";   // impede que o otimizador elimine o laco
-    std::cout << " ok\n\n";
+
+    // Referencia da guarda: menor tempo da carga de calibracao em ~0,5 s, ja
+    // com o processador aquecido.
+    guarda = EstadoGuarda{};
+    const auto t = Relogio::now();
+    while (emMs(Relogio::now() - t) < 500.0) (void) medirGuarda();
+    guarda.referenciaRebaixada = false;
+    std::cout << " ok (calibracao: " << std::fixed << std::setprecision(4)
+              << guarda.referencia_ms << " ms)\n\n" << std::defaultfloat << std::setprecision(6);
+}
+
+bool relatarGuarda(const std::string& dirSaida) {
+    if (!dirSaida.empty()) {
+        std::ofstream out(dirSaida + "/guarda.csv");
+        out << std::setprecision(12) << "chave,valor\n"
+            << "tolerancia," << TOLERANCIA_GUARDA << "\n"
+            << "referencia_ms," << guarda.referencia_ms << "\n"
+            << "maior_aceito_ms," << guarda.maior_aceito_ms << "\n"
+            << "rodadas_descartadas," << guarda.descartes << "\n"
+            << "esperas_esgotadas," << guarda.esperasEsgotadas << "\n"
+            << "referencia_rebaixada," << (guarda.referenciaRebaixada ? 1 : 0) << "\n";
+    }
+    std::cout << "Guarda contra interferencia: referencia " << std::fixed << std::setprecision(4)
+              << guarda.referencia_ms << " ms; maior calibracao aceita "
+              << guarda.maior_aceito_ms << " ms (+" << std::setprecision(1)
+              << (guarda.referencia_ms > 0.0
+                      ? 100.0 * (guarda.maior_aceito_ms / guarda.referencia_ms - 1.0) : 0.0)
+              << "%); rodadas descartadas: " << guarda.descartes << "\n"
+              << std::defaultfloat << std::setprecision(6);
+    bool confiavel = true;
+    if (guarda.referenciaRebaixada) {
+        std::cout << "ATENCAO: a referencia de calibracao caiu mais de "
+                  << 100.0 * TOLERANCIA_GUARDA << "% durante a execucao - a maquina estava\n"
+                  << "         ocupada no inicio. As medidas anteriores a queda NAO sao confiaveis.\n";
+        confiavel = false;
+    }
+    if (guarda.esperasEsgotadas > 0) {
+        std::cout << "ATENCAO: a maquina permaneceu ocupada por mais de " << ESPERA_MAXIMA_S
+                  << " s; a partir dai as medidas\n         foram aceitas sem a guarda e NAO sao confiaveis.\n";
+        confiavel = false;
+    }
+    if (!confiavel) std::cout << "         Repita a bateria com a maquina livre.\n";
+    std::cout << "\n";
+    return confiavel;
 }
 
 double resolucaoDoRelogioNs() {
@@ -363,6 +532,8 @@ bool validar() {
 
     // --- 3. Os tres algoritmos exatos concordam; heuristicas e limites --------
     //        respeitam otimo e garantias.
+    double somaLimiteSobreOtimo = 0.0;
+    int instanciasMetricas = 0;
     for (TipoInstancia tipo : aleatorias) {
         for (int n = 4; n <= 16; ++n) {
             const int instancias = (n <= 11) ? 10 : 4;
@@ -412,10 +583,19 @@ bool validar() {
                 if (inst.metrica) {
                     exigir(a.custo <= 2 * agm, "aproximacao AGM acima de 2 x AGM" + rotulo(inst));
                     exigir(a.custo <= 2 * otimo, "aproximacao AGM violou a garantia de 2" + rotulo(inst));
+                    somaLimiteSobreOtimo += static_cast<double>(li.valor) / static_cast<double>(otimo);
+                    ++instanciasMetricas;
                 }
             }
         }
     }
+    // Um limite inferior FROUXO continua valido e passaria em todas as checagens
+    // acima. Esta checagem protege contra regressoes na subida de subgradiente:
+    // nessas instancias o limite fica, em media, a menos de 1% do otimo, ao
+    // passo que a 1-arvore sem precos fica mais de 10% abaixo.
+    const double limiteMedio = somaLimiteSobreOtimo / instanciasMetricas;
+    exigir(limiteMedio >= 0.98, "limite de 1-arvore frouxo demais (media/otimo = "
+                                + std::to_string(limiteMedio) + ")");
 
     // --- 4. Familia GRADE: os exatos reproduzem o otimo analitico --------------
     for (int n : {4, 6, 8, 10, 12, 14, 16, 18, 20}) {
@@ -478,7 +658,10 @@ bool validar() {
     std::cout << (falhas == 0 ? "  OK: " : "  ERRO: ") << verificacoes << " verificacoes";
     if (falhas != 0) std::cout << ", " << falhas << " falhas";
     std::cout << ".\n  (" << naoMetricasViolam << " de " << naoMetricasTotal
-              << " instancias 'nao_metrica' violam a desigualdade triangular, como esperado)\n\n";
+              << " instancias 'nao_metrica' violam a desigualdade triangular, como esperado;\n"
+              << "   limite de 1-arvore / otimo, media nas instancias metricas: "
+              << std::fixed << std::setprecision(4) << limiteMedio
+              << std::defaultfloat << std::setprecision(6) << ")\n\n";
     return falhas == 0;
 }
 
@@ -651,7 +834,7 @@ void experimentoEscala(const std::string& dirSaida) {
             tamanhos.assign(std::begin(TAMANHOS_ESCALA), std::end(TAMANHOS_ESCALA));
         }
         for (int n : tamanhos) {
-            const int instancias = (n <= 500) ? SEMENTES_ESCALA : 3;
+            const int instancias = instanciasNaEscala(n);
             const char* nomes[] = {"vizinho_mais_proximo", "aproximacao_agm", "vmp_2opt", "agm_2opt"};
             double desvio[4] = {0, 0, 0, 0};
             std::vector<double> tempo[4];
@@ -756,6 +939,60 @@ void experimentoCapitais(const std::string& dirSaida) {
     }
     std::cout << " > " << inst.siglas[exata.rota[0]] << "\n\n"
               << std::defaultfloat << std::setprecision(6);
+}
+
+// ---------------------------------------------------------------------------
+// Exemplos para as figuras do relatorio
+// ---------------------------------------------------------------------------
+
+void exportarExemplos(const std::string& dirSaida) {
+    std::cout << "== Exemplos para as figuras ==\n";
+
+    // (a) Uma instancia pequena, com a arvore geradora e a rota de cada algoritmo.
+    {
+        const Instancia inst = gerarInstancia(TipoInstancia::UNIFORME, 12, semente(0));
+        std::vector<int> pai;
+        const Solucao agm = aproximacaoAGM(inst, &pai);
+        const Solucao vmp = vizinhoMaisProximo(inst);
+        const Solucao vmp2 = doisOpt(inst, vmp.rota);
+        const Solucao agm2 = doisOpt(inst, agm.rota);
+        const Solucao otima = heldKarp(inst);
+        std::ofstream csv = abrirCsv(dirSaida + "/exemplo_construcao.csv",
+                                     "camada,posicao,vertice,x,y,pai,custo");
+        for (int v = 0; v < inst.n; ++v) {
+            csv << "arvore," << v << ',' << v << ',' << inst.pontos[v].x << ','
+                << inst.pontos[v].y << ',' << pai[v] << ',' << pesoAGM(inst) << "\n";
+        }
+        struct Camada { const char* nome; const Solucao* s; };
+        const Camada camadas[] = {{"aproximacao_agm", &agm}, {"vizinho_mais_proximo", &vmp},
+                                  {"vmp_2opt", &vmp2}, {"agm_2opt", &agm2}, {"otimo", &otima}};
+        for (const Camada& c : camadas) {
+            conferir(inst, c.nome, *c.s);
+            for (std::size_t p = 0; p < c.s->rota.size(); ++p) {
+                const int v = c.s->rota[p];
+                csv << c.nome << ',' << p << ',' << v << ',' << inst.pontos[v].x << ','
+                    << inst.pontos[v].y << ",-1," << c.s->custo << "\n";
+            }
+        }
+    }
+
+    // (b) Uma instancia de cada familia geometrica, com a rota do 2-opt.
+    {
+        std::ofstream csv = abrirCsv(dirSaida + "/exemplos_instancias.csv",
+                                     "tipo,n,posicao,vertice,x,y,custo");
+        for (TipoInstancia tipo : {TipoInstancia::UNIFORME, TipoInstancia::AGRUPADA,
+                                   TipoInstancia::GRADE}) {
+            const Instancia inst = gerarInstancia(tipo, 100, semente(0));
+            const Solucao s = vmpMaisDoisOpt(inst);
+            conferir(inst, "vmp_2opt", s);
+            for (std::size_t p = 0; p < s.rota.size(); ++p) {
+                const int v = s.rota[p];
+                csv << nomeTipo(tipo) << ',' << inst.n << ',' << p << ',' << v << ','
+                    << inst.pontos[v].x << ',' << inst.pontos[v].y << ',' << s.custo << "\n";
+            }
+        }
+    }
+    std::cout << "\n";
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,25 @@
+% Anexo: codigo-fonte. Os arquivos em codigo/ sao copias EXATAS dos arquivos de
+% src/, feitas por relatorio/compilar.sh e por scripts/overleaf_zip.py; nao os
+% edite aqui.
+\clearpage
+\appendix
+\renewcommand{\thesection}{Anexo \Alph{section}}
+
+\section{Código-fonte}
+\label{sec:anexo}
+
+Reproduzem-se a seguir, na íntegra, os dois arquivos que contêm os algoritmos
+avaliados: \texttt{exatos.cpp} (força bruta, programação dinâmica de
+Held--Karp e \textit{branch-and-bound}) e \texttt{heuristicas.cpp} (vizinho
+mais próximo, 2-aproximação pela árvore geradora mínima e 2-opt). O repositório
+\url{https://github.com/piique/TP_02_PAA_2_Semestre_2026} contém o restante do
+projeto: os limites inferiores (\texttt{limites.cpp}), os geradores de
+instâncias (\texttt{instancia.cpp}), o procedimento de medição e a bateria de
+validação (\texttt{experimentos.cpp}), os arquivos de resultados e os
+\textit{scripts} que geram as figuras e tabelas deste relatório.
+
+\lstinputlisting[caption={\texttt{exatos.cpp}: algoritmos exatos.},
+  label={cod:exatos}]{codigo/exatos.cpp}
+
+\lstinputlisting[caption={\texttt{heuristicas.cpp}: heurísticas e algoritmo de
+  aproximação.}, label={cod:heuristicas}]{codigo/heuristicas.cpp}

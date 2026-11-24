@@ -38,7 +38,7 @@ Solucao vizinhoMaisProximo(const Instancia& inst, int inicio) {
     return s;
 }
 
-Solucao aproximacaoAGM(const Instancia& inst) {
+Solucao aproximacaoAGM(const Instancia& inst, std::vector<int>* paiNaArvore) {
     const int n = inst.n;
     Solucao s;
     if (n == 0) return s;
@@ -74,6 +74,8 @@ Solucao aproximacaoAGM(const Instancia& inst) {
         ordemEntrada.push_back(proximo);
         atual = proximo;
     }
+
+    if (paiNaArvore != nullptr) *paiNaArvore = pai;
 
     // --- 2. Listas de filhos, na ordem em que entraram na arvore --------------
     std::vector<int> inicioFilhos(n + 1, 0);

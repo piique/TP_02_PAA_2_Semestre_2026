@@ -1,0 +1,341 @@
+\section{Metodologia}
+\label{sec:metodologia}
+
+\subsection{Algoritmos implementados}
+\label{sec:implementados}
+
+Foram implementados, em C++17, os seis algoritmos da
+Tabela~\ref{tab:algoritmos}: três exatos e três heurísticos. O enunciado pede
+uma solução exata e uma heurística; optou-se por três de cada tipo porque a
+comparação mais instrutiva não é apenas entre ``exato'' e ``aproximado'', mas
+entre modos diferentes de pagar pela exatidão (tempo, memória ou
+imprevisibilidade) e entre heurísticas com e sem garantia teórica.
+
+\begin{table}[ht]
+\centering
+\caption{Algoritmos implementados. As garantias das heurísticas valem apenas
+  para instâncias métricas.}
+\label{tab:algoritmos}
+\fontetabela
+\begin{tabular}{llll}
+\hline
+\textbf{Algoritmo} & \textbf{Tempo} & \textbf{Memória} & \textbf{Garantia} \\
+\hline
+Força bruta & $\Theta(n!)$ & $\Theta(n)$ & ótimo \\
+Programação dinâmica (Held--Karp) & $\Theta(n^2 2^n)$ & $\Theta(n\,2^n)$ & ótimo \\
+\textit{Branch-and-bound} & $O(n!)$ & $O(n)$ + \textit{cache} & ótimo \\
+\hline
+Vizinho mais próximo (VMP) & $\Theta(n^2)$ & $\Theta(n)$ & $O(\log n) \cdot \OPT$ \\
+2-aproximação pela AGM & $\Theta(n^2)$ & $\Theta(n)$ & $2 \cdot \OPT$ \\
+2-opt & $\Theta(n^2)$ por varredura & $\Theta(n)$ & ótimo local \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Força bruta.} Fixa o vértice 0 e percorre recursivamente as
+$(n-1)!$ permutações dos demais, \textit{sem nenhuma poda}. A ausência de poda
+é proposital: faz o trabalho depender apenas de $n$, o que torna o algoritmo
+uma referência de corretude e permite conferir os contadores contra fórmulas
+fechadas.
+
+\paragraph{Held--Karp.} Implementa a recorrência~(\ref{eq:heldkarp}) de baixo
+para cima, com os subconjuntos representados por máscaras de \textit{bits} e a
+tabela armazenada em um único vetor de inteiros de 32 \textit{bits}, o que
+totaliza $4\,(n-1)\,2^{n-1}$ \textit{bytes}. A rota é reconstruída refazendo-se
+as escolhas de trás para frente, sem tabela de predecessores, o que reduz a
+memória à metade.
+
+\paragraph{\textit{Branch-and-bound}.} Busca em profundidade sobre caminhos
+parciais que partem do vértice 0. O limite superior inicial é a rota do vizinho
+mais próximo refinada por 2-opt. Para um caminho parcial de custo $g$, que
+termina no vértice $u$ e ainda não visitou o conjunto $R$, o restante de
+qualquer rota é um caminho hamiltoniano de $u$ a 0 pelos vértices de $R$: uma
+aresta que entra em $R$, uma árvore geradora de $R$ e uma aresta que sai de $R$
+para a origem. O limite inferior do nó é, portanto,
+\begin{equation}
+  g \;+\; \min_{v \in R} c(u, v) \;+\; c(\AGM(R)) \;+\; \min_{v \in R} c(v, 0),
+  \label{eq:limitebb}
+\end{equation}
+e o nó é podado quando esse valor não é menor que o custo da melhor rota
+conhecida. Como a AGM depende apenas do conjunto $R$, e muitos caminhos parciais
+diferentes deixam o mesmo conjunto por visitar, seu peso é memorizado em uma
+tabela de dispersão. Os filhos são explorados em ordem crescente de distância.
+A busca aceita um \textbf{teto de nós}; ao atingi-lo, devolve a melhor rota
+encontrada e registra que a otimalidade \textit{não} foi provada.
+
+\paragraph{Vizinho mais próximo e 2-aproximação.} Seguem as descrições da
+Seção~\ref{sec:algoritmos}. A AGM é obtida pelo algoritmo de Prim em
+$\Theta(n^2)$, adequado a grafos completos, e o percurso em pré-ordem é
+iterativo, pois a árvore pode ter altura $n$.
+
+\paragraph{2-opt.} Recebe uma rota inicial e faz varreduras completas sobre
+todos os pares de arestas não adjacentes, aplicando cada troca que reduz o
+custo assim que a encontra, até que uma varredura inteira não produza melhoria.
+Como os custos são inteiros, cada troca reduz o custo em pelo menos uma unidade
+e o procedimento termina. O 2-opt é avaliado em duas composições, conforme a
+rota de partida: \textbf{VMP+2-opt} e \textbf{AGM+2-opt}.
+
+\paragraph{Interface única e contadores.} Todos os algoritmos recebem a mesma
+estrutura de instância e devolvem a mesma estrutura de solução: a rota, seu
+custo e contadores de operações. Assim, qualquer algoritmo é conferido pela
+\textit{mesma} rotina e medido pelo \textit{mesmo} procedimento. Os contadores
+registram apenas trabalho que depende dos custos da instância --- rotas
+avaliadas na força bruta, estados e transições na programação dinâmica, nós,
+podas e árvores geradoras no \textit{branch-and-bound}, candidatos comparados
+nas heurísticas construtivas e trocas avaliadas e aplicadas no 2-opt. Ao
+contrário do tempo, eles são determinísticos e, para os algoritmos cujo
+trabalho não depende dos dados, têm forma fechada, o que os torna um
+instrumento de verificação da própria medição.
+
+\subsection{Massas de teste}
+\label{sec:massas}
+
+Foram elaboradas cinco famílias de instâncias, resumidas na
+Tabela~\ref{tab:familias} e ilustradas na Figura~\ref{fig:familias}. Cada uma
+foi escolhida para responder a uma pergunta específica.
+
+\begin{table}[ht]
+\centering
+\caption{Famílias de instâncias (massas de teste).}
+\label{tab:familias}
+\fontetabela
+\begin{tabular}{lp{6.1cm}p{5.6cm}}
+\hline
+\textbf{Família} & \textbf{Construção} & \textbf{O que testa} \\
+\hline
+Uniforme & $n$ pontos uniformes em um quadrado de lado $10^6$; distância
+  euclidiana & Caso de referência da literatura \\
+Agrupada & Pontos concentrados em $\max(3, \lfloor\sqrt{n}\rfloor)$
+  aglomerados; distância euclidiana & Estrutura típica de dados reais: regiões
+  densas separadas por vazios \\
+Grade & Reticulado regular $l \times c$ com rótulos embaralhados; distância
+  euclidiana & Ótimo conhecido analiticamente, para qualquer $n$ \\
+Não métrica & Custos inteiros independentes e uniformes em $[1, 10^6]$ &
+  Violação da desigualdade triangular \\
+Capitais & As 27 capitais brasileiras; distância geodésica & Instância real \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{imagem/familias_instancias.png}
+\caption{Uma instância de cada família geométrica, com $n = 100$, e a rota
+  obtida por VMP+2-opt.}
+\label{fig:familias}
+\end{figure}
+
+\paragraph{Custos inteiros.} Todos os custos são inteiros. Nas famílias
+geométricas, as coordenadas são inteiras e o custo é a distância euclidiana
+\textbf{arredondada para cima}. Essa escolha tem três motivos. Primeiro,
+torna exata a comparação entre algoritmos: os três algoritmos exatos têm de
+devolver \textit{o mesmo} custo, sem tolerâncias de ponto flutuante. Segundo, o
+arredondamento para cima preserva a desigualdade triangular --- se
+$a \leq b + c$, então $\lceil a \rceil \leq \lceil b \rceil + \lceil c \rceil$
+---, o que não ocorre com o arredondamento para o inteiro mais próximo; a
+hipótese da garantia~(\ref{eq:doisaprox}) vale, assim, por construção. Terceiro,
+mantém as instâncias dentro da definição formal da Seção~\ref{sec:definicao}.
+Com lado $10^6$, o erro relativo introduzido é desprezível.
+
+\paragraph{Grade.} Os $n = l \cdot c$ pontos de um reticulado com espaçamento
+$1000$ têm rota ótima de custo exatamente $1000\,n$: dois pontos distintos
+distam ao menos $1000$ e uma rota tem $n$ arestas, o que dá o limite inferior;
+e um reticulado com $l, c \geq 2$ e $l \cdot c$ par admite um ciclo hamiltoniano
+formado apenas por arestas unitárias, o que dá o limite superior. Os rótulos
+são embaralhados para que a ordem dos vértices não revele a solução. Essa
+família permite medir o desvio \textit{real} das heurísticas em tamanhos
+inalcançáveis pelos algoritmos exatos.
+
+\paragraph{Não métrica.} Com custos sorteados independentemente, a
+desigualdade triangular é violada em praticamente toda instância (em todas as
+verificadas pela bateria de validação). É a família que mostra o que acontece
+com a 2-aproximação quando sua hipótese deixa de valer, em correspondência com
+o resultado de inaproximabilidade da Seção~\ref{sec:npcompleto}.
+
+\paragraph{Capitais.} As coordenadas geográficas aproximadas do centro das 27
+capitais brasileiras, com Belo Horizonte como origem. O custo é a distância
+geodésica (fórmula de haversine, raio médio da Terra de 6.371,0088~km)
+arredondada para cima em metros. Trata-se de distância em linha reta, não de
+distância rodoviária.
+
+\paragraph{Reprodutibilidade.} Cada instância é determinada pela tripla
+(família, $n$, semente). O gerador usa o Mersenne Twister de 64 \textit{bits},
+cuja sequência é fixada pelo padrão da linguagem, e apenas aritmética inteira
+para transformar os sorteios, evitando as distribuições da biblioteca padrão,
+cujo resultado depende da implementação. A mesma tripla produz, portanto, a
+mesma instância em qualquer máquina e compilador.
+
+\subsection{Medir qualidade sem conhecer o ótimo}
+\label{sec:limites}
+
+Para $n$ grande o custo ótimo é desconhecido --- é exatamente isso que
+significa o problema ser intratável. Ainda assim, é possível
+\textbf{certificar} a qualidade de uma heurística por meio de um limite
+inferior $L \leq \OPT$: se a heurística devolve uma rota de custo $H$, então
+\begin{equation}
+  \frac{H - \OPT}{\OPT} \;\leq\; \frac{H - L}{L},
+\end{equation}
+isto é, o desvio medido contra $L$ é um teto garantido para o desvio real.
+Dois limites foram implementados; ambos valem para qualquer matriz simétrica
+de custos, métrica ou não.
+
+\paragraph{Árvore geradora mínima.} $c(\AGM) \leq \OPT$, como visto na
+Seção~\ref{sec:algoritmos}. É barato, mas frouxo.
+
+\paragraph{1-árvores com relaxação lagrangiana.} Uma \textbf{1-árvore} é uma
+árvore geradora dos vértices $1, \ldots, n-1$ acrescida das duas arestas mais
+baratas incidentes ao vértice 0. Toda rota é uma 1-árvore em que todos os
+vértices têm grau 2; logo, a 1-árvore de custo mínimo custa no máximo $\OPT$.
+\cite{held1970,held1971} observaram que, somando um ``preço'' $\pi_v$ ao custo
+de toda aresta incidente a $v$, o custo de \textit{qualquer} rota aumenta em
+exatamente $2\sum_v \pi_v$, de modo que a ordem entre as rotas não muda, mas a
+1-árvore mínima muda. Para qualquer vetor de preços $\pi$,
+\begin{equation}
+  L(\pi) \;=\; \min_{T \,\in\, \text{1-árvores}}
+  \Bigl[\, c(T) + \sum_{v \in V} \pi_v \bigl(d_T(v) - 2\bigr) \Bigr] \;\leq\; \OPT,
+  \label{eq:lagrange}
+\end{equation}
+em que $d_T(v)$ é o grau de $v$ em $T$. Os preços são ajustados pelo método do
+subgradiente: sobem nos vértices de grau maior que 2 e descem nos de grau 1,
+empurrando a 1-árvore na direção de uma rota. Quando a 1-árvore mínima
+\textit{é} uma rota, o limite coincide com o ótimo e o prova.
+
+A implementação usa o passo de Polyak, reduzido à metade sempre que o limite
+deixa de melhorar por um número fixo de iterações, e executa de 600 a 3.000
+iterações conforme $n$, cada uma ao custo de uma árvore geradora
+($\Theta(n^2)$). Um cuidado garante a validade do resultado: as iterações usam
+ponto flutuante, mas o valor \textit{devolvido} é recalculado em aritmética
+inteira com os preços arredondados. Como~(\ref{eq:lagrange}) vale para
+qualquer $\pi$, nem erros de arredondamento nem uma eventual falha de
+convergência podem produzir um limite inválido --- apenas um limite mais
+frouxo.
+
+\subsection{Experimentos}
+\label{sec:experimentos}
+
+Os quatro experimentos estão resumidos na Tabela~\ref{tab:experimentos}.
+
+\begin{table}[ht]
+\centering
+\caption{Experimentos realizados.}
+\label{tab:experimentos}
+\fontetabela
+\begin{tabular}{lp{3.6cm}p{4.5cm}p{3.6cm}}
+\hline
+ & \textbf{Pergunta} & \textbf{Tamanhos} & \textbf{Instâncias por tamanho} \\
+\hline
+E1 & Até onde vão os algoritmos exatos? & força bruta: 4 a \FBnMax; Held--Karp:
+  4 a \PDnMax; \textit{branch-and-bound}: 4 a 27 (uniforme), 22 (não métrica) e
+  18 (agrupada) & 10 no \textit{branch-and-bound}; 1 a 3 nos demais \\
+E2 & Quão longe do ótimo ficam as heurísticas? & 6, 8, \ldots, 20, em quatro
+  famílias & 50 (1.600 no total) \\
+E3 & Como tempo e qualidade evoluem com $n$? & 20 a 2.000 (grade: 36 a 1.936),
+  em quatro famílias & 20 ($n \leq 200$), 10, 5 e 3 ($n \approx 2.000$) \\
+E4 & E em uma instância real? & 27 capitais & 1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Escolha dos tamanhos.} Os tamanhos de E1 são os maiores que cada
+algoritmo comporta sem que a bateria completa deixe de executar em poucos
+minutos. A força bruta para em $n = \FBnMax$ ($12! \approx 4{,}8 \times 10^8$
+rotas, alguns segundos por execução). A programação dinâmica para em
+$n = \PDnMax$, cuja tabela ocupa \PDmemMax; a de $n = 25$ já exigiria
+1,5~GiB. Para o \textit{branch-and-bound}, cujo trabalho depende da instância,
+os limites de cada família foram fixados a partir de execuções exploratórias
+do número de nós, e adotou-se um teto de $2 \times 10^8$ nós por execução
+(alguns segundos); as execuções que o atingem são registradas como não
+concluídas, e não descartadas. Na força bruta e na programação dinâmica, cujo
+trabalho não depende dos dados, usam-se três instâncias por tamanho, e apenas
+uma nos tamanhos em que cada execução leva mais de um décimo de segundo.
+
+Em E2, o ótimo de cada instância é calculado pela programação dinâmica, o que
+limita $n$ a 20. Em E3, o maior tamanho é determinado pelo limite inferior, e
+não pelas heurísticas: cada instância de $n = 2.000$ consome alguns segundos de
+subgradiente, contra milissegundos de heurística.
+
+\subsection{Procedimento de medição}
+\label{sec:medicao}
+
+O tempo é medido com o relógio monotônico \texttt{std::chrono::steady\_clock},
+cuja resolução efetiva, medida na máquina de teste, é de \AmbResolucao~ns. A
+geração da instância fica fora do intervalo cronometrado. Cinco cuidados foram
+adotados.
+
+\begin{enumerate}
+  \item \textbf{Aquecimento.} Antes de qualquer medição o programa executa dois
+        segundos de carga, para levar o processador ao regime permanente de
+        frequência, e cada algoritmo tem uma execução piloto por instância. O
+        piloto só é aproveitado como medida quando dura mais de meio segundo,
+        caso em que o transiente é desprezível.
+  \item \textbf{Lotes.} Um algoritmo que executa em 200~ns duraria uma dezena
+        de \textit{ticks} do relógio. Execuções mais curtas que 1~ms são, por
+        isso, repetidas em lote até que o lote dure cerca de 1~ms, e o tempo do
+        lote é dividido pelo seu tamanho.
+  \item \textbf{Rodízio.} Os algoritmos comparados sobre uma mesma instância são
+        medidos de forma intercalada: a cada repetição executa-se um lote de
+        cada um. Derivas lentas da máquina distribuem-se, assim, igualmente
+        entre os algoritmos.
+  \item \textbf{Mediana.} O ruído de medição só pode acrescentar tempo, nunca
+        subtrair; a distribuição é assimétrica e a média é puxada por valores
+        atípicos. Reporta-se a mediana de 30 repetições (medidas de até 10~ms),
+        10, 5 ou 3 repetições (medidas de até 5~s); acima disso, uma única
+        execução. Os arquivos de resultado registram também média, mínimo,
+        desvio-padrão e desvio absoluto mediano.
+  \item \textbf{Guarda contra interferência.} A máquina de teste não era
+        dedicada. Em uma execução preliminar, outro processo, que codificava
+        vídeo em paralelo, multiplicou por até 3,5 os tempos de uma família
+        inteira, durante dezenas de segundos --- mais do que dura a medição
+        completa de uma instância, de modo que nem a mediana nem o mínimo das
+        repetições corrigem o efeito, e nenhuma verificação de corretude o
+        acusa. Por isso, cada rodada de medição é cercada por uma carga de
+        calibração fixa (um 2-opt sobre 200 pontos, de cerca de 0,2~ms). Se a
+        calibração demora mais que 5\% acima do menor tempo já observado, a
+        rodada é descartada; o programa espera a máquina voltar ao normal e
+        repete a rodada. O tempo de calibração de cada medida é gravado junto
+        do resultado, o que permite conferir que toda a bateria foi medida na
+        mesma condição: na execução relatada, \GuardaDescartes{} rodadas foram
+        descartadas, e a calibração das medidas aceitas variou no máximo
+        \GuardaVariacao\%.
+\end{enumerate}
+
+\subsection{Verificação de corretude}
+\label{sec:validacao}
+
+Um algoritmo exato que devolve uma rota subótima não falha de modo visível:
+apenas reporta um tempo excelente. Por isso, antes de qualquer medição, uma
+bateria de validação executa mais de 6.500 verificações, entre as quais:
+
+\begin{itemize}
+  \item os três algoritmos exatos devolvem o \textbf{mesmo custo} em centenas
+        de instâncias de 4 a 16 cidades, das três famílias aleatórias;
+  \item os contadores da força bruta e da programação dinâmica coincidem
+        \textbf{exatamente} com as fórmulas fechadas $(n-1)!$ e
+        $(n-1)(n-2)\,2^{n-3} + (n-1)$;
+  \item na família Grade, os algoritmos exatos e o limite de 1-árvore
+        reproduzem o ótimo analítico $1000\,n$;
+  \item nenhuma heurística fica abaixo do ótimo, nenhum limite inferior fica
+        acima dele, e a 2-aproximação nunca excede $2\,c(\AGM)$ em instâncias
+        métricas;
+  \item a desigualdade triangular é verificada exaustivamente, em $O(n^3)$, nas
+        famílias que devem satisfazê-la;
+  \item o 2-opt termina de fato em um ótimo local: nenhuma troca de duas
+        arestas reduz o custo da rota devolvida.
+\end{itemize}
+
+Além disso, \textbf{toda} rota produzida durante os experimentos é conferida
+--- deve ser uma permutação válida e seu custo, recalculado, deve coincidir com
+o informado ---, e os algoritmos exatos medidos sobre uma mesma instância têm
+de concordar; qualquer divergência interrompe o programa.
+
+\subsection{Ambiente e reprodutibilidade}
+
+Os experimentos foram executados em um processador \AmbProcessador, sob
+\AmbSistema, com o compilador \texttt{g++}~\AmbCompilador{} e as opções
+\texttt{\AmbFlags}, sem diretivas específicas de arquitetura. Esses dados são
+gravados pelo próprio programa junto dos resultados. O código, os arquivos de
+resultados e os \textit{scripts} que geram todas as figuras e tabelas deste
+relatório estão em \url{https://github.com/piique/TP_02_PAA_2_Semestre_2026};
+a bateria completa executa em cerca de oito minutos com o comando
+\texttt{make tudo}. Nenhum valor experimental deste texto foi digitado
+manualmente: tabelas e números são gerados a partir dos arquivos de resultados.

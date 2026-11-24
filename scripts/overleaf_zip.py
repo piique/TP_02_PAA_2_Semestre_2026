@@ -28,16 +28,28 @@ EXCLUIR_SUFIXOS = (
     ".synctex.gz", ".fls", ".fdb_latexmk",
 )
 # Arquivos que so fazem sentido fora do Overleaf.
-EXCLUIR_NOMES = {"compilar.sh", ".gitignore", "LEIAME.md"}
+EXCLUIR_NOMES = {"compilar.sh", ".gitignore", "LEIAME.md", "Projeto.pdf"}
+
+# Arquivos de src/ reproduzidos no anexo do relatorio (ver relatorio/secoes/anexo.tex).
+ARQUIVOS_DO_ANEXO = ("exatos.cpp", "heuristicas.cpp")
 
 # Data fixa nos metadados do ZIP: o mesmo conteudo gera sempre o mesmo arquivo.
 DATA_FIXA = (2026, 1, 1, 0, 0, 0)
+
+
+def sincronizar_codigo() -> None:
+    """Copia para relatorio/codigo/ os arquivos de src/ reproduzidos no anexo."""
+    destino = ORIGEM / "codigo"
+    destino.mkdir(exist_ok=True)
+    for nome in ARQUIVOS_DO_ANEXO:
+        (destino / nome).write_bytes((RAIZ / "src" / nome).read_bytes())
 
 
 def main() -> int:
     if not (ORIGEM / "Projeto.tex").is_file():
         print(f"ERRO: {ORIGEM / 'Projeto.tex'} nao encontrado.", file=sys.stderr)
         return 1
+    sincronizar_codigo()
 
     arquivos = []
     with zipfile.ZipFile(DESTINO, "w", zipfile.ZIP_DEFLATED) as z:
