@@ -81,7 +81,6 @@ cidades em \ExtPDtrinta, mas precisaria de \ExtPDmemTrinta{} de memória; para
 \input{tabelas/extrapolacao}
 \end{table}
 
-\FloatBarrier
 \subsection{O \textit{branch-and-bound} e a estrutura da instância}
 \label{sec:res-bnb}
 
@@ -118,7 +117,6 @@ mediana já supera o número de estados da programação dinâmica, e
 primeira delas com apenas \BBagrPrimeiroN{} cidades --- tamanho que a
 programação dinâmica resolve em \PDtempoQuatorze.
 
-\FloatBarrier
 \subsection{Qualidade das heurísticas em relação ao ótimo}
 \label{sec:res-qualidade}
 
@@ -159,7 +157,6 @@ desse tamanho e chega a \QualAGMnmPior{} vezes o ótimo na pior delas. A razão
 cresce com $n$ em todas as heurísticas, mas muito mais depressa na
 2-aproximação.
 
-\FloatBarrier
 \subsection{Heurísticas em instâncias grandes}
 \label{sec:res-escala}
 
@@ -219,14 +216,14 @@ indefinidamente com o tamanho.
 \input{tabelas/escala_familias}
 \end{table}
 
-A família Grade fornece a contraprova: ali o ótimo é conhecido, e os desvios
+A Tabela~\ref{tab:escala-familias} reúne os dois maiores tamanhos das quatro
+famílias. A Grade fornece a contraprova: ali o ótimo é conhecido, e os desvios
 \textit{reais} em $n = \EscNmaxGrade$ são de \EscVMPgrade\%, \EscAGMgrade\% e
 \EscVMPdoisgrade\% para o vizinho mais próximo, a 2-aproximação e VMP+2-opt,
 valores da mesma ordem dos tetos medidos na família Uniforme. Na família Não
 métrica, a rota da 2-aproximação custa \EscAGMnmVezes{} vezes o limite
 inferior em $n = \EscNmax$, e o desvio dobra cada vez que $n$ dobra.
 
-\FloatBarrier
 \subsection{Instância real: as 27 capitais brasileiras}
 \label{sec:res-capitais}
 
@@ -237,7 +234,7 @@ pelas 27 capitais. A programação dinâmica não foi executada nessa instância
 provou a rota ótima, de \CapOtimo~km, em \CapTempoBB, visitando \CapNos{} nós
 e podando \CapPodas{} subárvores.
 
-\begin{figure}[H]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{imagem/capitais_mapa.png}
 \caption{Rotas pelas 27 capitais brasileiras, com origem em Belo Horizonte

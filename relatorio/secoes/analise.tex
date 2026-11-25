@@ -31,7 +31,6 @@ em qual dos dois regimes uma instância cairá. A programação dinâmica é o
 oposto: lenta, mas com tempo e memória conhecidos antes da execução, até o
 último \textit{byte}.
 
-\FloatBarrier
 \subsection{O que decide o \textit{branch-and-bound} é o limite inferior}
 \label{sec:analise-bnb}
 
@@ -76,7 +75,6 @@ testamos, mas que corresponde exatamente ao passo dado por
 o TSP é, em boa medida, a história de limites inferiores cada vez mais justos
 \cite{applegate2006}.
 
-\FloatBarrier
 \subsection{Garantia teórica não é qualidade média}
 \label{sec:analise-garantia}
 
@@ -127,7 +125,6 @@ diferença é esperada, pois aqueles autores partem de uma rota inicial melhor e
 usam uma implementação mais elaborada, e o nosso limite inferior, obtido com
 um número limitado de iterações, é ligeiramente mais frouxo.
 
-\FloatBarrier
 \subsection{Quando a hipótese cai, a garantia cai junto}
 \label{sec:analise-naometrica}
 
@@ -160,7 +157,6 @@ O experimento ilustra, sem demonstrá-lo, o resultado de \cite{sahni1976}
 discutido na Seção~\ref{sec:npcompleto}: fora do caso métrico, nenhum algoritmo
 polinomial pode oferecer garantia constante, a menos que $\Pclass = \NP$.
 
-\FloatBarrier
 \subsection{Dois desvios em relação ao modelo de custo}
 \label{sec:desvios}
 
@@ -187,10 +183,12 @@ real do algoritmo, que a contagem de transições não enxerga.
 \FBnsNove~ns em $n = 9$ para \FBnsDez~ns em $n = 10$ e volta a cair. Contadores
 de \textit{hardware} mostraram que a diferença está no número de instruções
 executadas por nó --- cerca de 60, 54 e 48 em $n = 10$, $11$ e $12$ ---, e não
-em falhas de \textit{cache} ou de predição de desvios (menos de 0,2\% dos
-desvios). O código gerado explica a contagem: o compilador expande a recursão
-em linha, em blocos de oito níveis, e só a entrada de cada bloco é uma chamada
-de função completa. A fração dos nós que são entradas de bloco é de 37\% em
+na velocidade com que são executadas: o processador completou cerca de 3,4
+instruções por ciclo nos três tamanhos, e menos de 0,2\% dos desvios foram mal
+previstos. O código gerado explica a contagem: o compilador expande a recursão
+em linha, em blocos de oito níveis (a rotina compilada contém oito incrementos
+do contador de nós e uma única chamada recursiva), e só a entrada de cada
+bloco é uma chamada de função completa. A fração dos nós que são entradas de bloco é de 37\% em
 $n = 10$, 18\% em $n = 11$, 6\% em $n = 12$ e 1,5\% em $n = 13$, o que
 reproduz a forma do pico (até $n = 9$ não há entradas de bloco custosas: as
 chamadas feitas no nono nível são folhas, que retornam antes de montar o
@@ -203,7 +201,6 @@ algoritmo do que pertence ao sistema em que ele executa. Nenhum dos dois
 compromete as conclusões: a extrapolação usa o tempo por operação do maior
 $n$ medido, já além de ambos os efeitos.
 
-\FloatBarrier
 \subsection{Vantagens e limitações de cada abordagem}
 \label{sec:vantagens}
 
@@ -248,7 +245,6 @@ ou quando o prazo importa, uma heurística construtiva seguida de 2-opt fornece,
 em milissegundos, uma rota a no máximo \EscDoisMaxInt\% do ótimo nas famílias
 métricas avaliadas --- e um limite inferior permite dizer a quantos.
 
-\FloatBarrier
 \subsection{Ameaças à validade}
 
 \begin{itemize}

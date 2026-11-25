@@ -255,8 +255,10 @@ GLIBC_TUNABLES=glibc.malloc.mmap_threshold=1048576 \
 
 **Pico da força bruta em `n = 10`.** O compilador expande a recursão em linha, em
 blocos de oito níveis; a fração dos nós que são chamadas completas depende de como
-`n` se alinha a esses blocos. `perf stat -e instructions:u` mostra cerca de 60, 54
-e 48 instruções por nó em `n = 10`, `11` e `12`.
+`n` se alinha a esses blocos. `perf stat -e instructions:u,cycles:u` mostra cerca
+de 60, 54 e 48 instruções por nó em `n = 10`, `11` e `12`, sempre a cerca de 3,4
+instruções por ciclo; `objdump -d bin/exatos.o` mostra oito incrementos do contador
+de nós e uma única chamada recursiva na rotina compilada.
 
 ---
 
