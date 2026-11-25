@@ -246,6 +246,7 @@ em milissegundos, uma rota a no máximo \EscDoisMaxInt\% do ótimo nas famílias
 métricas avaliadas --- e um limite inferior permite dizer a quantos.
 
 \subsection{Ameaças à validade}
+\label{sec:ameacas}
 
 \begin{itemize}
   \item \textbf{Instâncias.} Com exceção das capitais, as instâncias são
@@ -263,7 +264,15 @@ métricas avaliadas --- e um limite inferior permite dizer a quantos.
   \item \textbf{Medição.} Os tempos provêm de uma única máquina, não dedicada.
         A guarda da Seção~\ref{sec:medicao} descarta as medidas feitas sob
         interferência passageira, mas não detecta uma carga que permaneça
-        constante durante toda a bateria. As conclusões apoiam-se, sempre que
-        possível, nas contagens determinísticas e em diferenças de ordens de
-        grandeza, que não dependem da máquina.
+        constante durante toda a bateria. Os tempos absolutos dependem ainda
+        do binário gerado, e não só do código-fonte: em uma medição pontual,
+        os mesmos arquivos-objeto, ligados de modo que o código ficasse
+        deslocado em 16~\textit{bytes}, levaram 2,00~ms em vez de 1,61~ms no
+        vizinho mais próximo com 2000 cidades (24\% a mais) e 5,29~ms em vez
+        de 4,44~ms na 2-aproximação, com diferença inferior a 2\% nas
+        variantes com 2-opt. A sensibilidade do tempo ao alinhamento do código
+        na memória é um efeito conhecido \cite{mytkowicz2009}. As conclusões
+        apoiam-se, sempre que possível, nas contagens determinísticas e em
+        diferenças de ordens de grandeza, que não dependem da máquina nem do
+        binário.
 \end{itemize}

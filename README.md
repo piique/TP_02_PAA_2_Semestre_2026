@@ -115,6 +115,28 @@ Há também scripts que dependem apenas do Docker, para quem não tem `make`:
 
 Os equivalentes para PowerShell estão em `scripts/windows/`.
 
+O fluxo foi executado de ponta a ponta nos contêineres (Docker 29.3, Compose 5.1,
+Linux), com `scripts/linux/fluxo-completo.sh` e com os alvos `make docker-*`:
+
+- a validação passa (6.565 verificações) com o GCC 13.5 da imagem;
+- custos, rotas e contadores dos CSVs saem **idênticos** aos da execução nativa;
+  só as colunas de tempo mudam;
+- a partir dos CSVs do repositório, as figuras, as tabelas e o
+  `relatorio-overleaf.zip` saem idênticos byte a byte, e o PDF tem o mesmo número
+  de páginas, com as mesmas quebras (TeX Live 2022 do Debian *bookworm*);
+- os tempos medidos no contêiner não coincidem com os nativos: ficaram de 3% a 8%
+  acima nos algoritmos exatos e nas variantes com 2-opt e, nas duas heurísticas
+  construtivas, de 0% a 35% acima, conforme o binário gerado. A causa não é o Docker
+  (o binário do contêiner tem os mesmos tempos quando executado fora dele), e sim
+  o binário: ver [Verificações pontuais](#verificações-pontuais-fora-da-bateria).
+
+Os números do relatório são os da execução **nativa** (`resultados/ambiente.csv`).
+Os scripts de PowerShell espelham os de Linux, mas não foram executados em Windows.
+
+Se a máquina estiver ocupada, o passo de experimentos termina com código 2 (ver
+[Metodologia de medição](#metodologia-de-medição)) e o `fluxo-completo` para ali,
+sem gerar gráficos a partir de tempos não confiáveis.
+
 - `docker/experimentos.Dockerfile` — `gcc:13`; o `ENTRYPOINT` é `make`, então os
   argumentos viram alvos do Makefile. Os objetos vão para `bin/docker/`.
 - `docker/graficos.Dockerfile` — `python:3.12-slim` com matplotlib e pandas fixados.
@@ -216,9 +238,21 @@ que codificava vídeo na mesma máquina multiplicou por até 3,5 os tempos de um
 família inteira, sem que nenhuma verificação falhasse — a interferência durava
 mais que a medição completa de uma instância, de modo que nem a mediana nem o
 mínimo a corrigiam. O tempo de calibração de cada medida fica nas colunas
-`guarda_ms` e `descartes` dos CSVs, e o resumo, em `resultados/guarda.csv`. O
-programa termina com código 2 se a medição não for confiável (a máquina
-permaneceu ocupada por mais de cinco minutos, ou estava ocupada desde o início).
+`guarda_ms` e `descartes` dos CSVs, e o resumo, em `resultados/guarda.csv`.
+
+O programa termina com **código 2** (e o `make`, com `Error 2`) quando a medição
+não é confiável. Os CSVs são gravados mesmo assim, mas não devem ser usados. Isso
+acontece em três situações:
+
+- a máquina permaneceu ocupada por mais de cinco minutos seguidos — a partir daí a
+  guarda é desligada e a bateria segue até o fim sem esperar de novo;
+- a referência de calibração caiu mais de 5% de uma vez (a máquina estava ocupada
+  quando a referência foi tomada);
+- alguma rodada aceita foi medida com a calibração mais de 10% acima da referência
+  final (a referência caiu aos poucos; mesma causa, queda gradual).
+
+Na bateria deste repositório nenhuma das três ocorreu: a maior calibração aceita
+ficou 5,7% acima da referência final.
 
 ---
 
@@ -238,8 +272,8 @@ concordar — qualquer divergência interrompe o programa.
 
 ## Verificações pontuais (fora da bateria)
 
-O relatório discute dois desvios do tempo por operação. Ambos podem ser
-reproduzidos:
+O relatório discute dois desvios do tempo por operação e uma ameaça à validade
+ligada ao binário. Os três podem ser reproduzidos:
 
 **Degrau do Held–Karp em `n = 20`.** A tabela (38 MiB) ultrapassa o limiar de
 32 MiB acima do qual o `malloc` da glibc sempre usa `mmap`; cada execução recebe
@@ -259,6 +293,24 @@ blocos de oito níveis; a fração dos nós que são chamadas completas depende 
 de 60, 54 e 48 instruções por nó em `n = 10`, `11` e `12`, sempre a cerca de 3,4
 instruções por ciclo; `objdump -d bin/exatos.o` mostra oito incrementos do contador
 de nós e uma única chamada recursiva na rotina compilada.
+
+**Sensibilidade ao alinhamento do código.** Os tempos absolutos dependem do
+binário, e não só do código-fonte. O executável ligado dentro do contêiner e o
+mesmo conjunto de arquivos-objeto religado no host diferem apenas na posição do
+código (16 bytes), e isso basta para mudar em cerca de 24% o tempo do vizinho mais
+próximo e em 19% o da 2-aproximação; as variantes com 2-opt não mudam (menos de 2%).
+
+```bash
+make docker-validar                         # gera bin/docker/*.o e bin/docker/tsp
+g++ -no-pie -o /tmp/tsp-religado bin/docker/{exatos,experimentos,heuristicas,instancia,limites,main}.o
+nm bin/docker/tsp /tmp/tsp-religado | grep ' T .*vizinhoMaisProximo'   # 0x417990 e 0x4179a0
+./bin/docker/tsp   resolver uniforme 2000 1 # vizinho_mais_proximo ~2,00 ms; aproximacao_agm ~5,29 ms
+/tmp/tsp-religado  resolver uniforme 2000 1 # vizinho_mais_proximo ~1,61 ms; aproximacao_agm ~4,44 ms
+```
+
+Os endereços e a diferença dependem do ligador e das bibliotecas de cada máquina;
+os valores acima são os desta. É o efeito descrito por Mytkowicz et al. (ASPLOS
+2009), e é por ele que os tempos medidos no contêiner não coincidem com os nativos.
 
 ---
 
