@@ -1105,8 +1105,13 @@ def numeros():
                 med_g = tabela[tabela["guarda_ms"] > 0]["guarda_ms"]
                 anotar(f"  {nome_csv}.csv: calibracao por medida: min {med_g.min():.4f} max {med_g.max():.4f} ms "
                        f"(max/referencia = {med_g.max() / ref:.4f}); linhas com descartes: {int((tabela['descartes'] > 0).sum())} de {len(tabela)}")
-        confiavel = gv["esperas_esgotadas"] == 0 and gv["referencia_rebaixada"] == 0
-        anotar(f"  bateria confiavel (sem esperas esgotadas nem referencia rebaixada)? {confiavel}")
+        # Mesmo criterio de relatarGuarda() em src/experimentos.cpp. O desvio
+        # acumulado vale o dobro da tolerancia por rodada.
+        acumulada = 2.0 * gv["tolerancia"]
+        dentro = gv["maior_aceito_ms"] <= ref * (1.0 + acumulada)
+        confiavel = gv["esperas_esgotadas"] == 0 and gv["referencia_rebaixada"] == 0 and dentro
+        anotar(f"  bateria confiavel (sem esperas esgotadas, sem referencia rebaixada e com toda "
+               f"calibracao aceita ate {100.0 * acumulada:.0f}% acima da referencia final)? {confiavel}")
         anotar()
     else:
         N["GuardaDescartes"], N["GuardaVariacao"] = "?", "?"

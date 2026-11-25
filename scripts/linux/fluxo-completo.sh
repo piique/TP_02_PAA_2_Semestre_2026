@@ -42,7 +42,17 @@ echo "Passos: 1) experimentos  2) graficos  3) relatorio  4) pacote do Overleaf"
 pausar
 
 titulo "Passo 1/4 - Testes e experimentos"
-rodar experimentos tudo
+if ! rodar experimentos tudo; then
+    {
+        echo
+        echo "ERRO: o passo 1 falhou; o fluxo foi interrompido."
+        echo "Se a mensagem acima for a da guarda contra interferencia (ATENCAO: ...),"
+        echo "os CSVs foram gravados, mas os tempos NAO sao confiaveis: repita com a"
+        echo "maquina livre. Para gerar graficos e relatorio mesmo assim, execute"
+        echo "gerar-graficos.sh, gerar-relatorio.sh e gerar-overleaf.sh."
+    } >&2
+    exit 1
+fi
 pausar
 
 titulo "Passo 2/4 - Graficos e tabelas"

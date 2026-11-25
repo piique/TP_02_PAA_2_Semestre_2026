@@ -150,6 +150,15 @@ double mediana(std::vector<double> v) {
 /** Tolerancia da carga de calibracao em relacao ao menor tempo ja observado. */
 constexpr double TOLERANCIA_GUARDA = 0.05;
 
+/**
+ * Desvio maximo, em relacao a referencia FINAL, da calibracao de uma rodada
+ * aceita. Cada rodada e aceita contra a referencia do momento, que e o menor
+ * tempo ja visto e pode cair aos poucos se a maquina estava ocupada no inicio;
+ * quedas pequenas e sucessivas nao disparam o teste de queda brusca, mas
+ * aparecem aqui.
+ */
+constexpr double TOLERANCIA_ACUMULADA = 2.0 * TOLERANCIA_GUARDA;
+
 /** Tempo maximo de espera por maquina quieta antes de aceitar a medida assim mesmo. */
 constexpr double ESPERA_MAXIMA_S = 300.0;
 
@@ -198,12 +207,16 @@ bool maquinaQuieta(double calibracao_ms) {
  * leitura aceita. Entre as tentativas dorme 100 ms (para nao disputar o
  * processador com quem esta causando a interferencia) e reaquece por 20 ms
  * (o processador reduz a frequencia enquanto o processo dorme).
+ *
+ * A espera estoura uma unica vez por execucao: depois disso a bateria ja esta
+ * marcada como nao confiavel, a guarda fica desligada e esperar de novo so
+ * prolongaria a execucao (ate ESPERA_MAXIMA_S por instancia).
  */
 double esperarMaquinaQuieta() {
     const auto inicio = Relogio::now();
     while (true) {
         const double g = medirGuarda();
-        if (maquinaQuieta(g)) return g;
+        if (maquinaQuieta(g) || guarda.esperasEsgotadas > 0) return g;
         if (std::chrono::duration<double>(Relogio::now() - inicio).count() > ESPERA_MAXIMA_S) {
             ++guarda.esperasEsgotadas;
             return g;
@@ -440,6 +453,14 @@ bool relatarGuarda(const std::string& dirSaida) {
         std::cout << "ATENCAO: a referencia de calibracao caiu mais de "
                   << 100.0 * TOLERANCIA_GUARDA << "% durante a execucao - a maquina estava\n"
                   << "         ocupada no inicio. As medidas anteriores a queda NAO sao confiaveis.\n";
+        confiavel = false;
+    }
+    if (!guarda.referenciaRebaixada && guarda.esperasEsgotadas == 0
+        && guarda.maior_aceito_ms > guarda.referencia_ms * (1.0 + TOLERANCIA_ACUMULADA)) {
+        std::cout << "ATENCAO: ha rodadas aceitas com a calibracao mais de "
+                  << 100.0 * TOLERANCIA_ACUMULADA << "% acima da referencia final - a\n"
+                  << "         referencia caiu aos poucos, sinal de maquina ocupada no inicio. As medidas\n"
+                  << "         feitas antes da queda NAO sao confiaveis.\n";
         confiavel = false;
     }
     if (guarda.esperasEsgotadas > 0) {

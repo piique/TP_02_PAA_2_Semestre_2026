@@ -27,7 +27,18 @@ Write-Host 'Passos: 1) experimentos  2) graficos  3) relatorio  4) pacote do Ove
 Wait-Pausa
 
 Write-Titulo 'Passo 1/4 - Testes e experimentos'
-Invoke-Rodar -Servico 'experimentos' -Argumentos @('tudo')
+try {
+    Invoke-Rodar -Servico 'experimentos' -Argumentos @('tudo')
+}
+catch {
+    Write-Host ''
+    Write-Host 'ERRO: o passo 1 falhou; o fluxo foi interrompido.'
+    Write-Host 'Se a mensagem acima for a da guarda contra interferencia (ATENCAO: ...),'
+    Write-Host 'os CSVs foram gravados, mas os tempos NAO sao confiaveis: repita com a'
+    Write-Host 'maquina livre. Para gerar graficos e relatorio mesmo assim, execute'
+    Write-Host 'gerar-graficos.ps1, gerar-relatorio.ps1 e gerar-overleaf.ps1.'
+    exit 1
+}
 Wait-Pausa
 
 Write-Titulo 'Passo 2/4 - Graficos e tabelas'

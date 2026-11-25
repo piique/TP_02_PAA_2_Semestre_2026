@@ -6,7 +6,9 @@
 #   docker compose run --rm graficos     # gera graficos/*.png e relatorio/tabelas/*.tex
 #   docker compose run --rm relatorio    # compila relatorio/Projeto.pdf
 #   docker compose run --rm overleaf     # gera relatorio-overleaf.zip (upload no Overleaf)
-#   docker compose up --abort-on-container-exit   # executa os dois primeiros em sequencia
+#   docker compose up --abort-on-container-exit experimentos graficos
+#                                        # os dois primeiros em sequencia (nomeie os
+#                                        # servicos: um `up` sem nomes sobe os quatro)
 #
 # O repositorio inteiro e montado em /app: os CSVs, PNGs e o PDF saem no host,
 # com o mesmo dono (UID/GID do usuario), pois nao ha COPY do codigo para a imagem.

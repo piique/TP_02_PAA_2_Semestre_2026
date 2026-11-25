@@ -237,7 +237,7 @@ nao metricas: otimo medio em n=20 = 1880662
   exatos.csv: calibracao por medida: min 0.2145 max 0.2252 ms (max/referencia = 1.0573); linhas com descartes: 16 de 661
   escala.csv: calibracao por medida: min 0.2195 max 0.2237 ms (max/referencia = 1.0499); linhas com descartes: 111 de 1480
   capitais.csv: calibracao por medida: min 0.2198 max 0.2207 ms (max/referencia = 1.0362); linhas com descartes: 0 de 5
-  bateria confiavel (sem esperas esgotadas nem referencia rebaixada)? True
+  bateria confiavel (sem esperas esgotadas, sem referencia rebaixada e com toda calibracao aceita ate 10% acima da referencia final)? True
 
 == CONFERENCIA DE AFIRMACOES DO TEXTO ==
   capitais: limite de 1-arvore == otimo? True

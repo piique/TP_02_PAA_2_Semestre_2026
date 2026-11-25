@@ -112,6 +112,8 @@ docker-relatorio:
 docker-overleaf:
 	docker compose run --rm --no-deps overleaf
 
-# Sobe experimentos e graficos em sequencia, respeitando o depends_on.
+# Sobe experimentos e graficos em sequencia, respeitando o depends_on. Os dois
+# servicos sao nomeados de proposito: sem isso o `up` subiria tambem relatorio e
+# overleaf, e o primeiro a terminar abortaria os experimentos.
 docker-up:
-	docker compose up --abort-on-container-exit
+	docker compose up --abort-on-container-exit experimentos graficos
