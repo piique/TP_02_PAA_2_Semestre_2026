@@ -14,7 +14,7 @@ experimental entre três algoritmos exatos e três heurísticas.
 |------|-----------|--------|-------|----------|
 | exato | Força bruta | `forcaBruta()` | Θ(n!) | ótimo |
 | exato | Programação dinâmica de Held–Karp | `heldKarp()` | Θ(n²·2ⁿ), memória Θ(n·2ⁿ) | ótimo |
-| exato | *Branch-and-bound* com limite por árvore geradora | `branchAndBound()` | O(n!) | ótimo |
+| exato | *Branch-and-bound* com limite por árvore geradora | `branchAndBound()` | O(n·n!) | ótimo |
 | heurística | Vizinho mais próximo (VMP) | `vizinhoMaisProximo()` | Θ(n²) | O(log n)·ótimo (métrico) |
 | aproximação | 2-aproximação pela árvore geradora mínima (AGM) | `aproximacaoAGM()` | Θ(n²) | 2·ótimo (métrico) |
 | busca local | 2-opt | `doisOpt()` | Θ(n²) por varredura | ótimo local |

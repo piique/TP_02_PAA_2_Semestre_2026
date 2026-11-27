@@ -1041,6 +1041,12 @@ void resolverUma(const Instancia& inst) {
     for (const Medicao& m : med) melhor = std::min(melhor, m.solucao.custo);
     const LimiteInferior li = limiteUmaArvore(inst, melhor, iteracoesDoLimite(n));
 
+    // Com n = 1 todo custo e 0; a razao 0/0 e definida como 1 (rota trivialmente otima).
+    const auto razao = [](Custo a, Custo b) {
+        return b == 0 ? (a == 0 ? 1.0 : std::numeric_limits<double>::infinity())
+                      : static_cast<double>(a) / b;
+    };
+
     std::cout << "  " << std::left << std::setw(22) << "algoritmo" << std::right
               << std::setw(14) << "custo" << std::setw(10) << "razao"
               << std::setw(16) << "tempo (ms)" << std::setw(16) << "nos"
@@ -1049,7 +1055,7 @@ void resolverUma(const Instancia& inst) {
         const Solucao& sol = med[i].solucao;
         std::cout << "  " << std::left << std::setw(22) << tarefas[i].nome << std::right
                   << std::setw(14) << sol.custo << std::fixed << std::setprecision(4)
-                  << std::setw(10) << static_cast<double>(sol.custo) / melhor
+                  << std::setw(10) << razao(sol.custo, melhor)
                   << std::setprecision(5) << std::setw(16) << med[i].tempo.mediana_ms
                   << std::defaultfloat << std::setprecision(6)
                   << std::setw(16) << sol.c.nos << std::setw(16) << sol.c.avaliacoes
@@ -1059,7 +1065,7 @@ void resolverUma(const Instancia& inst) {
               << "  limite inferior (1-arvore): " << li.valor
               << (li.rotaOtima ? "  (a 1-arvore e uma rota: otimo provado)" : "") << "\n"
               << "  melhor rota / 1-arvore:     " << std::fixed << std::setprecision(4)
-              << static_cast<double>(melhor) / li.valor << "\n"
+              << razao(melhor, li.valor) << "\n"
               << std::defaultfloat << std::setprecision(6);
     if (inst.otimoConhecido >= 0) {
         std::cout << "  otimo analitico:            " << inst.otimoConhecido << "\n";
