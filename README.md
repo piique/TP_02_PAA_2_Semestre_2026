@@ -12,7 +12,7 @@ experimental entre três algoritmos exatos e três heurísticas.
 
 | Tipo | Algoritmo | Função | Tempo | Garantia |
 |------|-----------|--------|-------|----------|
-| exato | Força bruta | `forcaBruta()` | Θ(n!) | ótimo |
+| exato | Força bruta | `forcaBruta()` | Θ((n−1)!) | ótimo |
 | exato | Programação dinâmica de Held–Karp | `heldKarp()` | Θ(n²·2ⁿ), memória Θ(n·2ⁿ) | ótimo |
 | exato | *Branch-and-bound* com limite por árvore geradora | `branchAndBound()` | O(n·n!) | ótimo |
 | heurística | Vizinho mais próximo (VMP) | `vizinhoMaisProximo()` | Θ(n²) | O(log n)·ótimo (métrico) |
