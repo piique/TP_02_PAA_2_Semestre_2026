@@ -9,11 +9,15 @@
  * Algoritmos EXATOS para o TSP simetrico. Os tres devolvem uma rota otima; o
  * que muda e quanto trabalho cada um gasta para prova-lo.
  *
- *  algoritmo          | tempo (pior caso) | memoria      | depende dos dados?
- *  -------------------+-------------------+--------------+-------------------
- *  forcaBruta         | Theta(n!)         | Theta(n)     | nao
- *  heldKarp           | Theta(n^2 2^n)    | Theta(n 2^n) | nao
- *  branchAndBound     | O(n!)             | O(n) + cache | sim (fortemente)
+ *  algoritmo          | tempo (pior caso) | memoria        | depende dos dados?
+ *  -------------------+-------------------+----------------+-------------------
+ *  forcaBruta         | Theta((n-1)!)     | Theta(n)       | nao
+ *  heldKarp           | Theta(n^2 2^n)    | Theta(n 2^n)   | nao
+ *  branchAndBound     | O(n * n!)         | O(n^2) + cache | sim (fortemente)
+ *
+ * No branchAndBound, O(n^2) e o buffer de candidatos (um vetor de n posicoes
+ * por nivel da recursao) e O(n * n!) vem de ate (n-1)! folhas, cada uma com
+ * O(n) de trabalho por no no caminho ate ela.
  */
 
 /**
